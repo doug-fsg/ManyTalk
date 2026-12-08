@@ -50,6 +50,7 @@ RSpec.describe 'Account AI usage API', type: :request do
         expect(json_body['used']).to eq(100)
         expect(json_body['remaining']).to eq(0)
         expect(json_body['paused']).to be(true)
+        expect(json_body).to include('conversations', 'monitors', 'other')
         expect(secret_keys_in(json_body)).to be_empty
       end
     end

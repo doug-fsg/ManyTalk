@@ -18,6 +18,7 @@
 #  handoff_conditions       :text
 #  handoff_customer_message :text
 #  pause_reason             :string
+#  resume_when_credits_return :boolean        default(TRUE), not null
 #  schedule_mode            :string           default("always"), not null
 #  topics_to_avoid          :jsonb            not null
 #  created_at               :datetime         not null

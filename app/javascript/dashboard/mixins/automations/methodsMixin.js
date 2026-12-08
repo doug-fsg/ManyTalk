@@ -19,8 +19,23 @@ import {
 import { extractAttributeValueLabel } from 'shared/helpers/formFieldHelpers';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
+import ConversationMonitorsAPI from 'dashboard/api/conversationMonitors';
 
 export default {
+  data() {
+    return {
+      monitors: [],
+    };
+  },
+  created() {
+    ConversationMonitorsAPI.get()
+      .then(response => {
+        this.monitors = response.data.payload || [];
+      })
+      .catch(() => {
+        this.monitors = [];
+      });
+  },
   computed: {
     ...mapGetters({
       agents: 'agents/getAgents',
@@ -141,8 +156,12 @@ export default {
       } = this;
       
       // Buscar atributos kanban do store
-      const kanbanAttributes = this.$store.getters['attributes/getAttributes']
-        .filter(attr => attr.attribute_model === 'contact_attribute' && attr.is_kanban === true);
+      const attributes =
+        (this.$store && this.$store.getters['attributes/getAttributes']) || [];
+      const kanbanAttributes = attributes.filter(
+        attr =>
+          attr.attribute_model === 'contact_attribute' && attr.is_kanban === true
+      );
       
       return getConditionOptions({
         agents,
@@ -156,6 +175,7 @@ export default {
         languages,
         countries,
         kanbanAttributes,
+        monitors: this.monitors,
         type,
       });
     },
@@ -347,8 +367,12 @@ export default {
       const { agents, labels, teams, slaPolicies } = this;
       
       // Buscar atributos kanban do store para ações
-      const kanbanAttributes = this.$store.getters['attributes/getAttributes']
-        .filter(attr => attr.attribute_model === 'contact_attribute' && attr.is_kanban === true);
+      const attributes =
+        (this.$store && this.$store.getters['attributes/getAttributes']) || [];
+      const kanbanAttributes = attributes.filter(
+        attr =>
+          attr.attribute_model === 'contact_attribute' && attr.is_kanban === true
+      );
       
       return getActionOptions({
         agents,
@@ -405,6 +429,11 @@ export default {
       this.automationTypes.conversation_opened.conditions.push(
         ...manifestedCustomAttributes
       );
+      if (this.automationTypes.monitor_matched) {
+        this.automationTypes.monitor_matched.conditions.push(
+          ...manifestedCustomAttributes
+        );
+      }
     },
   },
 };

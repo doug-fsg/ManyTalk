@@ -137,3 +137,5 @@
   enabled: false
 - name: atendimento_ia_nativo
   enabled: false
+- name: monitores_conversa
+  enabled: false

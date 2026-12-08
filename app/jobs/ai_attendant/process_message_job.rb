@@ -3,7 +3,6 @@
 class AiAttendant::ProcessMessageJob < ApplicationJob
   queue_as :high
 
-  HISTORY_LIMIT = 10
   LLM_FALLBACK_TEXT = AiAttendant::CustomerNotice::RETRY
 
   def perform(account_id, inbox_id, conversation_id, message_ids = [])
@@ -44,7 +43,20 @@ class AiAttendant::ProcessMessageJob < ApplicationJob
       )
     end
 
+    combined_content = with_audio_transcripts(combined_content, message_ids, account)
     if combined_content.blank?
+      if audio_in?(message_ids)
+        notice_message = latest_message(message_ids)
+        AiAttendant::CustomerNotice.deliver!(message: notice_message, reason: 'audio_unsupported') if notice_message
+        return persist_run(
+          account: account,
+          conversation: conversation,
+          inbox: inbox,
+          status: 'skipped',
+          skip_reason: 'transcription_failed'
+        )
+      end
+
       return persist_run(
         account: account,
         conversation: conversation,
@@ -70,9 +82,11 @@ class AiAttendant::ProcessMessageJob < ApplicationJob
       )
     end
 
+    memory = AiAttendant::ConversationMemory.build(conversation: conversation, exclude_ids: message_ids)
     system = AiAttendant::PromptBuilder.build_system(config: config, conversation: conversation)
+    system = "#{system}\n\nMemória da conversa\n#{memory.summary}" if memory.summary.present?
     user = AiAttendant::PromptBuilder.build_user(config: config, combined_text: combined_content, at: Time.current)
-    history = conversation_history(conversation, message_ids)
+    history = memory.history
 
     result = AiAttendant::ChatService.new(
       conversation: conversation,
@@ -102,12 +116,23 @@ class AiAttendant::ProcessMessageJob < ApplicationJob
     Message.where(id: Array(message_ids)).order(:created_at).filter_map { |message| message.content.presence }.join("\n")
   end
 
-  def conversation_history(conversation, message_ids)
-    AiAttendant::HistoryMapper.call(
-      conversation: conversation,
-      exclude_ids: message_ids,
-      limit: HISTORY_LIMIT
-    )
+  def with_audio_transcripts(text, message_ids, _account)
+    parts = [text.presence]
+    Message.where(id: Array(message_ids)).includes(:attachments).find_each do |message|
+      next unless message.attachments.any?(&:audio?)
+
+      result = AiAttendant::AudioTranscriber.call(message: message)
+      parts << "[Áudio transcrito] #{result.text}" if result&.text.present?
+    end
+    parts.compact.join("\n")
+  end
+
+  def audio_in?(message_ids)
+    Message.where(id: Array(message_ids)).any? { |message| message.attachments.any?(&:audio?) }
+  end
+
+  def latest_message(message_ids)
+    Message.where(id: Array(message_ids)).order(:created_at).last
   end
 
   def handle_chat_result(account:, conversation:, inbox:, config:, result:)

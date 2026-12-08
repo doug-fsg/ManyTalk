@@ -17,7 +17,7 @@ module PlatformAi
     end
 
     def self.unpause_no_credits!(account)
-      account.ai_attendant_configs.where(pause_reason: 'no_credits').find_each do |config|
+      account.ai_attendant_configs.where(pause_reason: 'no_credits', resume_when_credits_return: true).find_each do |config|
         config.update!(active: true, pause_reason: nil)
       end
     end

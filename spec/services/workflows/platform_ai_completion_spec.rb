@@ -11,7 +11,9 @@ RSpec.describe Workflows::PlatformAiCompletion do
       allow(PlatformAi::ChatClient).to receive(:complete)
         .with(messages: messages)
         .and_return(content: 'pong', tool_calls: nil, total_tokens: 2000)
-      expect(PlatformAi::QuotaGuard).to receive(:charge!).with(account: account, credits: 2)
+      expect(PlatformAi::QuotaGuard).to receive(:charge!).with(
+        hash_including(account: account, credits: 2, source: 'workflow', tokens: 2000)
+      )
 
       result = described_class.complete(account: account, messages: messages)
       expect(result[:content]).to eq('pong')

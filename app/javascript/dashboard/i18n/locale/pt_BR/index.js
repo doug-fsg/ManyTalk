@@ -39,6 +39,7 @@ import inbox from './inbox.json';
 import general from './general.json';
 import datePicker from './datePicker.json';
 import aiAttendant from './aiAttendant.json';
+import conversationMonitors from './conversationMonitors.json';
 
 export default {
   ...activities,
@@ -82,4 +83,5 @@ export default {
   ...general,
   ...datePicker,
   ...aiAttendant,
+  ...conversationMonitors,
 };

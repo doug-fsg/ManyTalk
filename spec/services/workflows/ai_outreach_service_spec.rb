@@ -124,7 +124,7 @@ RSpec.describe Workflows::AiOutreachService do
     end
 
     it 'charges QuotaGuard after a successful completion' do
-      expect(PlatformAi::QuotaGuard).to receive(:charge!).with(account: account, credits: 1)
+      expect(PlatformAi::QuotaGuard).to receive(:charge!).with(hash_including(account: account, credits: 1))
 
       service.perform!
     end

@@ -35,6 +35,7 @@ module Redis::RedisKeys
   MESSAGE_SOURCE_KEY = 'MESSAGE_SOURCE_KEY::%<id>s'.freeze
   OPENAI_CONVERSATION_KEY = 'OPEN_AI_CONVERSATION_KEY::%<event_name>s::%<conversation_id>d::%<updated_at>d'.freeze
   AI_ATTENDANT_BUFFER = 'AI_ATTENDANT_BUFFER::%<account_id>d::%<inbox_id>d::%<conversation_id>d'.freeze
+  CONVERSATION_MONITOR_DEBOUNCE = 'CONVERSATION_MONITOR_DEBOUNCE::%<conversation_id>d'.freeze
   AI_ATTENDANT_NOTICE = 'AI_ATTENDANT_NOTICE::%<conversation_id>d::%<reason>s'.freeze
 
   ## Sempahores / Locks

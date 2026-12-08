@@ -185,6 +185,13 @@ describe('automationMethodsMixin', () => {
         type: 'status',
       })
     ).toEqual(expectedOptions);
+    expect(
+      helpers.getConditionOptions({
+        customAttributes,
+        monitors: [{ id: 9, name: 'Atraso' }],
+        type: 'monitor_id',
+      })
+    ).toEqual([{ id: 9, name: 'Atraso' }]);
   });
   it('getFileName returns the correct file name', () => {
     expect(
@@ -213,6 +220,15 @@ describe('automationMethodsMixin', () => {
     expect(helpers.getDefaultConditions('message_created')).toEqual(
       messageCreatedModel
     );
+    expect(helpers.getDefaultConditions('monitor_matched')).toEqual([
+      {
+        attribute_key: 'monitor_id',
+        filter_operator: 'equal_to',
+        values: '',
+        query_operator: 'and',
+        custom_attribute_type: '',
+      },
+    ]);
     expect(helpers.getDefaultConditions()).toEqual(genericConditionModel);
   });
   it('getDefaultActions returns the resp default action model', () => {

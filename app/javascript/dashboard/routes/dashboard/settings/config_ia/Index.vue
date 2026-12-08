@@ -2,24 +2,34 @@
 import { computed, onMounted, ref } from 'vue';
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'dashboard/composables/useI18n';
+import { useRouter } from 'dashboard/composables/route';
 import { useStore, useStoreGetters } from 'dashboard/composables/store';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import AiAttendantAPI from 'dashboard/api/aiAttendant';
 import AiAttendantUsageCard from './AiAttendantUsageCard.vue';
+import AiAttendantHealthCard from './AiAttendantHealthCard.vue';
+import AiAttendantTemplateCard from './AiAttendantTemplateCard.vue';
 import AiAttendantTestModal from './AiAttendantTestModal.vue';
 import { avatarPreviewUrl } from './aiAttendantAvatars';
+import { PLAYBOOK_TEMPLATES } from './aiAttendantPlaybookTemplates';
 
 const store = useStore();
 const getters = useStoreGetters();
+const router = useRouter();
 const { t } = useI18n();
+
+const activeSection = ref('list');
 
 const records = ref([]);
 const usage = ref(null);
+const health = ref(null);
 const isFetching = ref(true);
+const healthLoadFailed = ref(false);
 const showDeleteConfirmationPopup = ref(false);
 const showTestPopup = ref(false);
 const showUsage = ref(false);
+const showHealth = ref(false);
 const selectedConfig = ref({});
 const togglingId = ref(null);
 
@@ -74,16 +84,66 @@ const statusBadgeClass = config => {
 const agentDisplayName = config =>
   config.digital_agent_name || t('AI_ATTENDANT.LIST.UNNAMED_AGENT');
 
+const tabNames = computed(() => [
+  t('AI_ATTENDANT.SECTIONS.YOUR_ATTENDANTS'),
+  t('AI_ATTENDANT.SECTIONS.TEMPLATES'),
+]);
+
+const activeTabIndex = computed({
+  get: () => (activeSection.value === 'templates' ? 1 : 0),
+  set: index => {
+    activeSection.value = index === 1 ? 'templates' : 'list';
+  },
+});
+
+const playbookTemplates = computed(() =>
+  PLAYBOOK_TEMPLATES.map(template => ({
+    ...template,
+    name: t(`AI_ATTENDANT.TEMPLATES.${template.id}.NAME`),
+    audience: t(`AI_ATTENDANT.TEMPLATES.${template.id}.AUDIENCE`),
+    summary: t(`AI_ATTENDANT.TEMPLATES.${template.id}.SUMMARY`),
+  }))
+);
+
+const showTemplates = computed(
+  () =>
+    activeSection.value === 'templates' ||
+    (!isFetching.value && !records.value.length)
+);
+
+const openTemplate = template => {
+  router.push({
+    name: 'settings_ia_new',
+    query: { template: template.id },
+  });
+};
+
+const onTabChange = index => {
+  activeTabIndex.value = index;
+};
+
 const fetchRecords = async () => {
   isFetching.value = true;
+  healthLoadFailed.value = false;
   try {
-    const [configsResponse, usageResponse] = await Promise.all([
+    const [configsResponse, usageResponse, runsResponse] = await Promise.all([
       AiAttendantAPI.get(),
       AiAttendantAPI.getUsage(),
+      AiAttendantAPI.getRuns().catch(() => {
+        healthLoadFailed.value = true;
+        return { data: null };
+      }),
     ]);
     records.value = configsResponse.data || [];
     usage.value = usageResponse.data || null;
-  } catch (error) {
+    health.value =
+      runsResponse.data ||
+      {
+        days: 7,
+        totals: {},
+        skip_reasons: {},
+        recent: [],
+      };
     useAlert(t('AI_ATTENDANT.ERROR'));
   } finally {
     isFetching.value = false;
@@ -149,8 +209,7 @@ onMounted(() => {
   <SettingsLayout
     :is-loading="isFetching"
     :loading-message="$t('AI_ATTENDANT.LOADING')"
-    :no-records-found="!records.length"
-    :no-records-message="$t('AI_ATTENDANT.LIST.404')"
+    :no-records-found="false"
   >
     <template #header>
       <BaseSettingsHeader
@@ -171,6 +230,18 @@ onMounted(() => {
                 : $t('AI_ATTENDANT.USAGE.TOGGLE')
             }}
           </woot-button>
+          <woot-button
+            variant="smooth"
+            color-scheme="secondary"
+            icon="info"
+            @click="showHealth = !showHealth"
+          >
+            {{
+              showHealth
+                ? $t('AI_ATTENDANT.HEALTH.TOGGLE_HIDE')
+                : $t('AI_ATTENDANT.HEALTH.TOGGLE')
+            }}
+          </woot-button>
           <router-link
             :to="{ name: 'settings_ia_new' }"
             class="button rounded-lg primary"
@@ -184,14 +255,62 @@ onMounted(() => {
       </BaseSettingsHeader>
     </template>
     <template #preBody>
-      <transition name="slide-up">
-        <AiAttendantUsageCard v-if="usage && showUsage" :usage="usage" />
-      </transition>
+      <AiAttendantUsageCard v-if="usage && showUsage" :usage="usage" />
+      <p
+        v-if="showHealth && healthLoadFailed"
+        class="text-sm text-yellow-800 dark:text-yellow-200 m-0 mb-4"
+      >
+        {{ $t('AI_ATTENDANT.HEALTH.LOAD_ERROR') }}
+      </p>
+      <AiAttendantHealthCard
+        v-if="showHealth && !healthLoadFailed"
+        :health="health"
+      />
     </template>
     <template #body>
-      <div
-        class="overflow-hidden rounded-xl border border-slate-75 dark:border-slate-700/50"
-      >
+      <div class="flex w-full max-w-5xl flex-col gap-4">
+        <woot-tabs
+          v-if="records.length"
+          :index="activeTabIndex"
+          @change="onTabChange"
+        >
+          <woot-tabs-item v-for="name in tabNames" :key="name" :name="name" />
+        </woot-tabs>
+
+        <section v-if="showTemplates" class="flex flex-col gap-4">
+          <h2
+            v-if="!records.length"
+            class="m-0 text-base font-semibold text-slate-900 dark:text-slate-25"
+          >
+            {{ $t('AI_ATTENDANT.TEMPLATES.TITLE') }}
+          </h2>
+          <p
+            v-if="!records.length"
+            class="m-0 text-sm text-slate-600 dark:text-slate-300"
+          >
+            {{ $t('AI_ATTENDANT.TEMPLATES.SUBTITLE') }}
+          </p>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <AiAttendantTemplateCard
+              v-for="item in playbookTemplates"
+              :key="item.id"
+              :template="item"
+              @use="openTemplate"
+            />
+          </div>
+          <router-link
+            v-if="!records.length"
+            :to="{ name: 'settings_ia_new' }"
+            class="text-sm text-woot-600 dark:text-woot-300 hover:underline"
+          >
+            {{ $t('AI_ATTENDANT.TEMPLATES.START_BLANK') }}
+          </router-link>
+        </section>
+
+        <div
+          v-if="records.length && !showTemplates"
+          class="overflow-hidden rounded-xl border border-slate-75 dark:border-slate-700/50"
+        >
         <table class="min-w-full divide-y divide-slate-75 dark:divide-slate-700">
           <thead class="bg-slate-25 dark:bg-slate-800/50">
             <tr>
@@ -306,6 +425,7 @@ onMounted(() => {
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
 
       <woot-delete-modal

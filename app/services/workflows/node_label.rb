@@ -49,7 +49,8 @@ module Workflows
       'conversation_opened' => 'Conversa aberta',
       'conversation_resolved' => 'Conversa resolvida',
       'message_created' => 'Mensagem criada',
-      'form_submitted' => 'Formulário enviado'
+      'form_submitted' => 'Formulário enviado',
+      'monitor_matched' => 'Monitor de conversa deu match'
     }.freeze
 
     WAIT_UNIT_LABELS = {

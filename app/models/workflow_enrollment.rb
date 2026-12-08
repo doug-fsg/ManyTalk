@@ -27,15 +27,15 @@
 #
 # Indexes
 #
-#  idx_we_in_progress_by_account                                 (account_id,status) WHERE ((status)::text = ANY (ARRAY[('active'::character varying)::text, ('waiting'::character varying)::text, ('paused'::character varying)::text]))
+#  idx_we_in_progress_by_account                                 (account_id,status) WHERE ((status)::text = ANY ((ARRAY['active'::character varying, 'waiting'::character varying, 'paused'::character varying])::text[]))
 #  index_we_on_account_id_and_contact_id                         (account_id,contact_id)
-#  index_we_unique_active_contact_scope                          (workflow_id,contact_id) UNIQUE WHERE (((status)::text = ANY (ARRAY[('active'::character varying)::text, ('waiting'::character varying)::text, ('paused'::character varying)::text])) AND ((enrollment_scope)::text = 'contact'::text))
+#  index_we_unique_active_contact_scope                          (workflow_id,contact_id) UNIQUE WHERE (((status)::text = ANY ((ARRAY['active'::character varying, 'waiting'::character varying, 'paused'::character varying])::text[])) AND ((enrollment_scope)::text = 'contact'::text))
 #  index_workflow_enrollments_on_account_id                      (account_id)
 #  index_workflow_enrollments_on_account_id_and_conversation_id  (account_id,conversation_id)
 #  index_workflow_enrollments_on_contact_id                      (contact_id)
 #  index_workflow_enrollments_on_conversation_id                 (conversation_id)
 #  index_workflow_enrollments_on_workflow_id                     (workflow_id)
-#  index_workflow_enrollments_unique_active                      (workflow_id,conversation_id) UNIQUE WHERE ((status)::text = ANY (ARRAY[('active'::character varying)::text, ('waiting'::character varying)::text, ('paused'::character varying)::text]))
+#  index_workflow_enrollments_unique_active                      (workflow_id,conversation_id) UNIQUE WHERE ((status)::text = ANY ((ARRAY['active'::character varying, 'waiting'::character varying, 'paused'::character varying])::text[]))
 #
 # Foreign Keys
 #

@@ -27,7 +27,6 @@ module AiAttendant
       return reject('not_webhook_sendable') unless message.webhook_sendable?
       return reject('unsupported_type') if unsupported_type?
       return reject('unsupported_media') if unsupported_media?
-      return reject('audio_unsupported') if audio?
       return reject('image_unsupported') if image_without_caption?
       return reject('assigned') if assigned?
       return reject('handoff') if handoff?
@@ -98,10 +97,6 @@ module AiAttendant
         filename = blob.filename.to_s.downcase
         mime_types.include?(content_type) || extensions.any? { |ext| filename.end_with?(ext) }
       end
-    end
-
-    def audio?
-      message.attachments.any?(&:audio?)
     end
 
     def image_without_caption?

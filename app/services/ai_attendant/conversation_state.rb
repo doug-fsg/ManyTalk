@@ -4,6 +4,7 @@ module AiAttendant
   class ConversationState
     HANDOFF_KEY = 'ai_handoff_at'
     PROGRESS_KEY = 'ai_behavior_progress'
+    MEMORY_KEY = 'ai_memory'
 
     class << self
       def handed_off?(conversation)
@@ -33,6 +34,10 @@ module AiAttendant
 
       def write_progress!(conversation, step_index)
         merge!(conversation, PROGRESS_KEY => { 'step_index' => step_index.to_i })
+      end
+
+      def write_memory!(conversation, payload)
+        merge!(conversation, MEMORY_KEY => payload)
       end
 
       private

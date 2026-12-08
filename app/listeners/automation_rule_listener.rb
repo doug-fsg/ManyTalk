@@ -15,6 +15,10 @@ class AutomationRuleListener < BaseListener
     conversation_event(event, 'conversation_resolved')
   end
 
+  def monitor_matched(event)
+    conversation_event(event, 'monitor_matched')
+  end
+
   def message_created(event)
     message = event.data[:message]
 
@@ -67,6 +71,8 @@ class AutomationRuleListener < BaseListener
     return if performed_by_automation?(event)
 
     conversation = event.data[:conversation]
+    return if conversation.blank?
+
     account = conversation.account
     changed_attributes = event.data[:changed_attributes]
 
@@ -75,7 +81,11 @@ class AutomationRuleListener < BaseListener
     rules = current_account_rules(conversation_status, account)
 
     rules.each do |rule|
-      conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation, { changed_attributes: changed_attributes }).perform
+      conditions_match = ::AutomationRules::ConditionsFilterService.new(
+        rule,
+        conversation,
+        { changed_attributes: changed_attributes, monitor: event.data[:monitor] }
+      ).perform
       AutomationRules::ActionService.new(rule, account, conversation).perform if conditions_match.present?
     end
   end

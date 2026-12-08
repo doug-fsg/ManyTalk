@@ -279,6 +279,12 @@ const copyToken = async file => {
     <p class="text-sm font-medium text-slate-800 dark:text-slate-200 m-0">
       {{ $t('AI_ATTENDANT.FORM.FILES.LABEL') }}
     </p>
+    <p
+      v-if="!allVisible.length"
+      class="text-xs text-slate-500 dark:text-slate-400 m-0 leading-5"
+    >
+      {{ $t('AI_ATTENDANT.FORM.FILES.ONBOARDING') }}
+    </p>
 
     <button
       type="button"

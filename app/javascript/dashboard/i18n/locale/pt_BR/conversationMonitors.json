@@ -1,0 +1,196 @@
+{
+  "CONVERSATION_MONITORS": {
+    "HEADER": "Monitores",
+    "DESCRIPTION": "A IA nativa classifica mensagens novas do cliente conforme a condição de cada monitor.",
+    "NAME": "Nome",
+    "NAME_PLACEHOLDER": "Reclamação de atraso",
+    "CONDITION": "Quais conversas este monitor deve encontrar?",
+    "CONDITION_PLACEHOLDER": "O cliente reclama de atraso na entrega",
+    "CREATE": "Criar monitor",
+    "CREATE_HELP": "Descreva o tema em linguagem natural. O monitor passa a acompanhar mensagens novas automaticamente.",
+    "CREATE_FORM_HELP": "Revise o nome e a condição antes de criar.",
+    "CONDITION_HINT": "Seja específico: isso orienta a IA na classificação das conversas.",
+    "CANCEL": "Cancelar",
+    "LOADING": "Carregando...",
+    "EMPTY_TITLE": "Nenhum monitor ainda",
+    "EMPTY": "Crie um monitor para acompanhar temas nas conversas com a IA nativa.",
+    "CREATE_MODAL": {
+      "CHOOSE_DESC": "Comece do zero ou use um modelo pronto.",
+      "BLANK_TITLE": "Criar do zero",
+      "BLANK_DESC": "Defina nome e condição manualmente.",
+      "TEMPLATES_TITLE": "Começar com um modelo",
+      "TEMPLATES_DESC": "Use um cenário pronto e ajuste se precisar.",
+      "BACK": "Voltar"
+    },
+    "ACTIVE": "Ativo",
+    "PAUSED": "Pausado",
+    "PAUSE": "Pausar",
+    "RESUME": "Retomar",
+    "DELETE": "Excluir",
+    "DUPLICATE": "Duplicar",
+    "BACK": "Monitores",
+    "MATCHING_CONVERSATIONS": "Conversas encontradas",
+    "MATCHED_COUNT": "{count} conversas encontradas",
+    "LAST_DAYS": "Últimos {count} dias",
+    "NO_MATCHES": "Nenhuma conversa por aqui ainda. Novas mensagens entram sozinhas; para o passado, use Analisar histórico no topo.",
+    "SHOW": {
+      "LIVE_HELP": "Enquanto o monitor estiver ativo, cada mensagem nova do cliente é analisada pela IA nativa.",
+      "CHART_HELP": "Cada barra conta conversas correspondentes pela data de criação. Clique na barra para ver a lista.",
+      "RESULTS_TITLE": "Conversas encontradas",
+      "RESULTS_HELP": "Toque em uma conversa para abrir no inbox. A pontuação indica o quanto o tema combina com a condição."
+    },
+    "SCORE": "{score}%",
+    "LOAD_ERROR": "Não foi possível carregar os monitores.",
+    "SAVE_ERROR": "Não foi possível salvar o monitor.",
+    "CREATE_SUCCESS": "Monitor criado.",
+    "DELETE_SUCCESS": "Monitor excluído.",
+    "DELETE_CONFIRM": {
+      "TITLE": "Excluir monitor",
+      "MESSAGE": "Tem certeza que deseja excluir",
+      "YES": "Sim, excluir",
+      "NO": "Não, manter"
+    },
+    "LIMIT_ERROR": "Limite de 20 monitores por conta.",
+    "USAGE_LIMIT": "Você usa {count} de {max} monitores. Pause ou exclua um para criar outro.",
+    "CHOOSE_ICON": "Escolher ícone ou cor",
+    "EDIT": "Editar monitor",
+    "RETRY": "Tentar novamente",
+    "PREVIEW": "Pré-visualizar correspondências",
+    "PREVIEW_FAILED": "Não foi possível pré-visualizar.",
+    "PREVIEW_COOLDOWN": "Nova pré-visualização em {count}s.",
+    "PREVIEW_HELP": "Amostra de {count} conversas (analisadas {sampled}, ignoradas {excluded} sem texto).",
+    "PAUSED_HELP": "Pausado. Resultados históricos permanecem; novas conversas só voltam a ser analisadas ao retomar.",
+    "RESULTS_UPDATED": "Resultados atualizados. Atualizando gráfico.",
+    "SECTIONS": {
+      "YOUR_MONITORS": "Seus monitores",
+      "TEMPLATES": "Modelos"
+    },
+    "STATES": {
+      "RUNNING": "Ativo",
+      "PAUSED": "Pausado",
+      "CHECKING": "Verificando conversas…",
+      "SCANNING": "Analisando conversas antigas…",
+      "LIVE": "Ativo"
+    },
+    "LIST": {
+      "CONVERSATIONS_COUNT": "{count} conversas",
+      "FETCH_FAILED": "Não foi possível carregar os monitores."
+    },
+    "CHART": {
+      "RANGE": "Período",
+      "GROUP": "Agrupar por",
+      "RANGE_7": "Últimos 7 dias",
+      "RANGE_15": "Últimos 15 dias",
+      "RANGE_30": "Últimos 30 dias",
+      "INTERVAL_HOUR": "1 hora",
+      "INTERVAL_6H": "6 horas",
+      "INTERVAL_DAY": "1 dia"
+    },
+    "DRILLDOWN": {
+      "COUNT": "{count} conversas neste período",
+      "ERROR": "Não foi possível carregar as conversas.",
+      "EMPTY": "Nenhuma conversa neste período.",
+      "LOAD_MORE": "Carregar mais"
+    },
+    "TEMPLATES": {
+      "TITLE": "Comece com um modelo",
+      "USE": "Usar modelo",
+      "EDIT_HINT": "Modelo “{name}”. Ajuste antes de criar.",
+      "BROWSE": "Ou escolha outro modelo abaixo.",
+      "LOST_OPPORTUNITIES": {
+        "NAME": "Oportunidades perdidas",
+        "AUDIENCE": "Para vendas",
+        "SUMMARY": "Encontre conversas em que o cliente desistiu ou fechou com o concorrente.",
+        "CONDITION": "O cliente desistiu da compra, disse que fechou com um concorrente, recusou a proposta ou abandonou a negociação. Ignore dúvidas genéricas de preço sem sinal de desistência."
+      },
+      "COMPETITOR_MENTIONS": {
+        "NAME": "Menção a concorrentes",
+        "AUDIENCE": "Para fundadores e vendas",
+        "SUMMARY": "Encontre conversas que valem follow-up.",
+        "CONDITION": "O cliente compara com um produto concorrente, diz que está avaliando outro ou menciona que pode trocar. Ignore quem veio do concorrente só para importar dados."
+      },
+      "CANCELLATION_INTENT": {
+        "NAME": "Intenção de cancelar",
+        "AUDIENCE": "Para gerentes de conta",
+        "SUMMARY": "Encontre quem pode precisar de uma conversa antes de sair.",
+        "CONDITION": "O cliente diz que pretende cancelar, não vai renovar ou vai parar de usar o produto. Ignore redução de assentos e cancelamentos revertidos na mesma conversa."
+      },
+      "REFUND_REQUESTS": {
+        "NAME": "Pedidos de reembolso",
+        "AUDIENCE": "Para financeiro",
+        "SUMMARY": "Padronize a contagem semanal de reembolsos.",
+        "CONDITION": "O cliente pede o dinheiro de volta de um pagamento já feito, incluindo cobrança duplicada. Ignore dúvidas sobre a política e pedidos de desconto."
+      },
+      "LOGIN_PROBLEMS": {
+        "NAME": "Problemas de login",
+        "AUDIENCE": "Para suporte",
+        "SUMMARY": "Veja quando reclamações de acesso aumentam.",
+        "CONDITION": "O cliente diz que não consegue entrar na conta, incluindo senha e código de verificação. Ignore quem já está logado e só quer trocar a senha."
+      },
+      "MISSING_ORDER_UPDATES": {
+        "NAME": "Falta de atualização do pedido",
+        "AUDIENCE": "Para operações",
+        "SUMMARY": "Acompanhe falhas de comunicação de entrega.",
+        "CONDITION": "O cliente diz que não recebeu confirmação, rastreio ou aviso de entrega. Ignore quem recebeu o rastreio e só pergunta onde está o pacote."
+      },
+      "FEATURE_REQUESTS": {
+        "NAME": "Pedidos de funcionalidade",
+        "AUDIENCE": "Para produto",
+        "SUMMARY": "Conte conversas sobre necessidades não atendidas.",
+        "CONDITION": "O cliente pede um recurso que o produto ainda não tem. Ignore dúvidas de como usar um recurso que já existe."
+      },
+      "ESCALATION_REQUESTS": {
+        "NAME": "Pedido de transferência",
+        "AUDIENCE": "Para líderes de suporte",
+        "SUMMARY": "Destaque pedidos que precisam de atenção rápida.",
+        "CONDITION": "O cliente pede explicitamente um humano, gerente ou especialista. Ignore quem só pergunta se há alguém disponível, sem pedir transferência."
+      },
+      "PAYMENT_FAILURES": {
+        "NAME": "Falhas de pagamento",
+        "AUDIENCE": "Para financeiro e suporte",
+        "SUMMARY": "Acompanhe cobranças recusadas e cartões declinados.",
+        "CONDITION": "O cliente relata pagamento recusado, cartão declinado ou cobrança que não passou. Exclua dúvidas gerais de preço."
+      },
+      "PRODUCT_ERRORS": {
+        "NAME": "Erros de produto",
+        "AUDIENCE": "Para produto e engenharia",
+        "SUMMARY": "Identifique bugs e fluxos quebrados relatados.",
+        "CONDITION": "O cliente relata mensagem de erro, função quebrada ou algo que parou de funcionar. Exclua pedidos de funcionalidade nova."
+      },
+      "ISSUE_STILL_UNRESOLVED": {
+        "NAME": "Problema ainda não resolvido",
+        "AUDIENCE": "Para líderes de suporte",
+        "SUMMARY": "Encontre clientes dizendo que o problema continua.",
+        "CONDITION": "O cliente diz que o problema persiste, que a correção não funcionou ou que está cobrando retorno. Exclua primeiro contato sem contexto anterior no fio."
+      }
+    },
+    "SCAN": {
+      "TITLE": "Analisar conversas antigas",
+      "OPEN": "Analisar histórico",
+      "MODAL_HELP": "Analisa conversas antigas com a mesma IA nativa. Defina período, status e limite; estime os créditos antes de rodar.",
+      "HELP": "Analisa conversas já existentes. Usa os créditos da IA nativa.",
+      "SINCE": "De",
+      "UNTIL": "Até",
+      "STATUS": "Status da conversa",
+      "STATUS_RESOLVED": "Resolvidas",
+      "STATUS_OPEN": "Abertas",
+      "STATUS_PENDING": "Pendentes",
+      "STATUS_SNOOZED": "Adiadas",
+      "LIMIT": "Máximo de conversas",
+      "ESTIMATE": "Estimar créditos",
+      "RUN": "Iniciar análise",
+      "ESTIMATE_RESULT": "{count} conversas elegíveis. Estimativa: {credits} créditos. Restante na conta: {remaining}.",
+      "UNLIMITED": "ilimitado",
+      "ESTIMATE_ERROR": "Não foi possível estimar a análise.",
+      "START_ERROR": "Não foi possível iniciar a análise.",
+      "STARTED": "Análise iniciada.",
+      "PROGRESS": "Status: {status}. Processadas {processed}. Encontradas {matched}. Créditos usados {credits}.",
+      "STATES": {
+        "QUEUED": "na fila",
+        "RUNNING": "em andamento",
+        "COMPLETED": "concluído",
+        "FAILED": "falhou"
+      }
+    }
+  }
+}

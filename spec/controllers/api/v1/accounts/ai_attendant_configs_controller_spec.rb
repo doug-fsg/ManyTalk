@@ -187,7 +187,8 @@ RSpec.describe 'Ai Attendant Configs API', type: :request do
         blob = ActiveStorage::Blob.create_and_upload!(
           io: File.open(Rails.root.join('spec/assets/avatar.png')),
           filename: 'IMG_5612.jpg',
-          content_type: 'image/jpeg'
+          content_type: 'image/jpeg',
+          metadata: { 'account_id' => account.id.to_s }
         )
 
         patch "/api/v1/accounts/#{account.id}/ai_attendant_configs/#{config.id}",
@@ -207,11 +208,32 @@ RSpec.describe 'Ai Attendant Configs API', type: :request do
         expect(json_body['reference_files'].first['token']).to eq('{{anexo:img_5612}}')
       end
 
+      it 'rejects a reference file uploaded for another account' do
+        blob = ActiveStorage::Blob.create_and_upload!(
+          io: File.open(Rails.root.join('spec/assets/avatar.png')),
+          filename: 'outro.png',
+          content_type: 'image/png',
+          metadata: { 'account_id' => create(:account).id.to_s }
+        )
+
+        patch "/api/v1/accounts/#{account.id}/ai_attendant_configs/#{config.id}",
+              params: {
+                digital_agent_name: 'Lia',
+                reference_file_blob_ids: [blob.id]
+              },
+              headers: auth_headers_for(administrator),
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(config.reload.reference_files).not_to be_attached
+      end
+
       it 'renames a reference file from the short variable name' do
         blob = ActiveStorage::Blob.create_and_upload!(
           io: File.open(Rails.root.join('spec/assets/avatar.png')),
           filename: '5895c30be7bce75cc5318a08.jpeg',
-          content_type: 'image/jpeg'
+          content_type: 'image/jpeg',
+          metadata: { 'account_id' => account.id.to_s }
         )
 
         patch "/api/v1/accounts/#{account.id}/ai_attendant_configs/#{config.id}",

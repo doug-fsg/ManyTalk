@@ -178,5 +178,36 @@ RSpec.describe AutomationRules::ConditionsFilterService do
         end
       end
     end
+
+    context 'when condition is monitor_id from the event payload' do
+      let(:monitor) { create(:conversation_monitor, account: account) }
+
+      before do
+        described_class.instance_variable_set(:@filter_keys, nil)
+        rule.conditions = [
+          { 'values' => [monitor.id], 'attribute_key' => 'monitor_id', 'query_operator' => nil, 'filter_operator' => 'equal_to' }
+        ]
+        rule.save!
+      end
+
+      it 'returns true when the event monitor matches' do
+        expect(described_class.new(rule, conversation, { monitor: monitor }).perform).to be(true)
+      end
+
+      it 'returns false when another monitor matched' do
+        other = create(:conversation_monitor, account: account, name: 'Outro')
+        expect(described_class.new(rule, conversation, { monitor: other }).perform).to be(false)
+      end
+
+      it 'reads monitor_id from changed_attributes for workflows' do
+        expect(
+          described_class.new(
+            rule,
+            conversation,
+            { changed_attributes: { 'monitor_id' => [nil, monitor.id] } }
+          ).perform
+        ).to be(true)
+      end
+    end
   end
 end

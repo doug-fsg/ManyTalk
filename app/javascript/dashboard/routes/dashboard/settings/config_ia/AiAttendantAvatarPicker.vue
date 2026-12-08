@@ -1,12 +1,5 @@
 <script setup>
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
   AI_ATTENDANT_AVATARS,
   avatarPreviewUrl,
@@ -23,12 +16,12 @@ const props = defineProps({
     type: String,
     default: undefined,
   },
+  embedded: { type: Boolean, default: false },
+  compact: { type: Boolean, default: true },
 });
 
-const open = ref(false);
-const rootRef = ref(null);
-const triggerRef = ref(null);
-const panelStyle = ref({});
+const isOpen = ref(false);
+const root = ref(null);
 
 const selectedId = computed(() => {
   if (props.value !== undefined && props.value !== null) return props.value;
@@ -48,66 +41,13 @@ const preloadPreviewImages = () => {
   });
 };
 
-const PANEL_PADDING = 16;
-const PANEL_GAP = 14;
-const GRID_COLS = 2;
-/** Source files are 1024×1024; preview size for choosing an avatar. */
-const TARGET_CHOICE_PX = 152;
-const MIN_CHOICE_PX = 120;
-
-const measureChoiceSize = () => {
-  const viewportPadding = 12;
-  const maxPanelWidth = window.innerWidth - viewportPadding * 2;
-  const fromViewport = Math.floor(
-    (maxPanelWidth - PANEL_PADDING * 2 - PANEL_GAP * (GRID_COLS - 1)) /
-      GRID_COLS
-  );
-  return Math.min(TARGET_CHOICE_PX, Math.max(MIN_CHOICE_PX, fromViewport));
-};
-
-const panelWidthForChoice = choicePx =>
-  PANEL_PADDING * 2 + GRID_COLS * choicePx + PANEL_GAP * (GRID_COLS - 1);
-
-const updatePanelPosition = () => {
-  const trigger = triggerRef.value;
-  if (!trigger) return;
-
-  const rect = trigger.getBoundingClientRect();
-  const choicePx = measureChoiceSize();
-  const panelWidth = panelWidthForChoice(choicePx);
-  const viewportPadding = 12;
-  let left = rect.left;
-
-  if (left + panelWidth > window.innerWidth - viewportPadding) {
-    left = window.innerWidth - panelWidth - viewportPadding;
-  }
-  if (left < viewportPadding) left = viewportPadding;
-
-  panelStyle.value = {
-    top: `${rect.bottom + 8}px`,
-    left: `${left}px`,
-    width: `${panelWidth}px`,
-    '--ia-avatar-choice-size': `${choicePx}px`,
-  };
+const toggle = () => {
+  if (!isOpen.value) preloadPreviewImages();
+  isOpen.value = !isOpen.value;
 };
 
 const close = () => {
-  open.value = false;
-};
-
-const openPanel = async () => {
-  open.value = true;
-  await nextTick();
-  updatePanelPosition();
-};
-
-const toggle = () => {
-  if (open.value) {
-    close();
-    return;
-  }
-  preloadPreviewImages();
-  openPanel();
+  isOpen.value = false;
 };
 
 const emitValue = id => {
@@ -116,214 +56,94 @@ const emitValue = id => {
   emit('update:model-value', id);
 };
 
-const choose = id => {
+const pick = id => {
   emitValue(id);
   close();
 };
 
-const onClickAway = () => {
-  if (open.value) close();
+const onDocumentClick = event => {
+  if (!isOpen.value || !root.value) return;
+  if (root.value.contains(event.target)) return;
+  isOpen.value = false;
 };
-
-const onViewportChange = () => {
-  if (open.value) updatePanelPosition();
-};
-
-watch(open, isOpen => {
-  if (isOpen) onViewportChange();
-});
 
 onMounted(() => {
   preloadPreviewImages();
-  window.addEventListener('resize', onViewportChange);
-  window.addEventListener('scroll', onViewportChange, true);
+  document.addEventListener('click', onDocumentClick);
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', onViewportChange);
-  window.removeEventListener('scroll', onViewportChange, true);
+  document.removeEventListener('click', onDocumentClick);
 });
 </script>
 
 <template>
   <div
-    ref="rootRef"
-    v-on-clickaway="onClickAway"
-    class="ia-avatar-picker"
+    ref="root"
+    class="relative flex h-full shrink-0 self-stretch"
     @keyup.esc="close"
   >
     <button
-      ref="triggerRef"
       type="button"
-      class="ia-avatar-picker__trigger"
-      :aria-expanded="open ? 'true' : 'false'"
+      class="!m-0 !flex !h-full !shrink-0 !items-center !justify-center !overflow-hidden !p-0 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/80"
+      :class="
+        embedded
+          ? '!w-11 !rounded-none !rounded-l-xl !border-0 !border-r !border-solid !border-slate-200 dark:!border-slate-600'
+          : compact
+            ? '!h-11 !w-11 !rounded-full !border !border-solid !border-slate-200 dark:!border-slate-600'
+            : '!h-11 !w-11 !rounded-lg !border !border-solid !border-slate-100'
+      "
+      :aria-expanded="isOpen ? 'true' : 'false'"
       :aria-haspopup="true"
+      :title="$t('AI_ATTENDANT.FORM.AVATAR.OPEN')"
       :aria-label="$t('AI_ATTENDANT.FORM.AVATAR.OPEN')"
       @click.stop="toggle"
     >
       <img
         :src="selectedSrc"
         alt=""
-        class="ia-avatar-picker__photo"
+        class="h-full w-full object-cover"
+        :class="embedded ? 'max-h-11 max-w-11' : 'rounded-full'"
       />
-      <span class="ia-avatar-picker__overlay" aria-hidden="true">
-        <fluent-icon icon="edit" size="14" class="text-white" />
-      </span>
     </button>
 
     <div
-      v-if="open"
-      class="ia-avatar-picker__panel"
+      v-if="isOpen"
+      class="absolute start-0 top-full z-50 mt-2 w-72 rounded-xl border border-slate-100 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900"
       role="listbox"
-      :style="panelStyle"
       :aria-label="$t('AI_ATTENDANT.FORM.AVATAR.OPEN')"
       @click.stop
     >
-      <button
-        v-for="item in AI_ATTENDANT_AVATARS"
-        :key="item.id"
-        type="button"
-        role="option"
-        class="ia-avatar-picker__choice"
-        :class="{
-          'ia-avatar-picker__choice--selected': item.id === selectedId,
-        }"
-        :aria-selected="item.id === selectedId ? 'true' : 'false'"
-        :aria-label="$t(`AI_ATTENDANT.FORM.AVATAR.OPTIONS.${item.id}`)"
-        @click="choose(item.id)"
-      >
-        <img
-          :src="avatarPreviewUrl(item.id)"
-          alt=""
-          class="ia-avatar-picker__choice-img"
-          width="256"
-          height="256"
-          loading="lazy"
-          decoding="async"
-        />
-      </button>
+      <p class="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+        {{ $t('AI_ATTENDANT.FORM.AVATAR.OPEN') }}
+      </p>
+      <div class="grid grid-cols-4 gap-2">
+        <button
+          v-for="item in AI_ATTENDANT_AVATARS"
+          :key="item.id"
+          type="button"
+          role="option"
+          class="!m-0 !flex !h-11 !w-11 !items-center !justify-center !overflow-hidden !rounded-full !border !border-solid !p-0 hover:!bg-slate-50 dark:hover:!bg-slate-800"
+          :class="
+            item.id === selectedId
+              ? '!border-woot-500 !bg-woot-25 dark:!bg-woot-900/30'
+              : '!border-transparent'
+          "
+          :aria-selected="item.id === selectedId ? 'true' : 'false'"
+          :aria-label="$t(`AI_ATTENDANT.FORM.AVATAR.OPTIONS.${item.id}`)"
+          @click="pick(item.id)"
+        >
+          <img
+            :src="avatarPreviewUrl(item.id)"
+            alt=""
+            class="h-full w-full object-cover"
+            width="44"
+            height="44"
+            loading="lazy"
+            decoding="async"
+          />
+        </button>
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped lang="scss">
-.ia-avatar-picker {
-  position: relative;
-  display: inline-flex;
-}
-
-.ia-avatar-picker__trigger {
-  position: relative;
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: transparent;
-  border-radius: 9999px;
-  cursor: pointer;
-  line-height: 0;
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--w-500, #1f93ff);
-  }
-}
-
-.ia-avatar-picker__photo {
-  width: 40px;
-  height: 40px;
-  border-radius: 9999px;
-  object-fit: cover;
-  display: block;
-  border: 1px solid rgb(226 232 240);
-  background: #fff;
-}
-
-.dark .ia-avatar-picker__photo {
-  border-color: rgb(71 85 105);
-}
-
-.ia-avatar-picker__overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  background: rgb(15 23 42 / 0.35);
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  pointer-events: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ia-avatar-picker__trigger:hover .ia-avatar-picker__overlay {
-    opacity: 1;
-  }
-}
-
-.ia-avatar-picker__panel {
-  position: fixed;
-  z-index: 9999;
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: repeat(2, var(--ia-avatar-choice-size, 152px));
-  justify-content: center;
-  gap: 14px;
-  padding: 16px;
-  border-radius: 12px;
-  border: 1px solid rgb(226 232 240);
-  background: #fff;
-  box-shadow: 0 8px 24px rgb(15 23 42 / 0.12);
-}
-
-.dark .ia-avatar-picker__panel {
-  border-color: rgb(51 65 85);
-  background: rgb(15 23 42);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
-}
-
-.ia-avatar-picker__choice {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  width: var(--ia-avatar-choice-size, 152px);
-  height: var(--ia-avatar-choice-size, 152px);
-  border: 3px solid transparent;
-  border-radius: 9999px;
-  background: transparent;
-  cursor: pointer;
-  line-height: 0;
-  overflow: hidden;
-  transition: border-color 0.12s ease;
-
-  &:hover {
-    border-color: rgb(203 213 225);
-  }
-
-  &:focus-visible {
-    outline: none;
-    border-color: var(--w-500, #1f93ff);
-  }
-}
-
-.dark .ia-avatar-picker__choice:hover {
-  border-color: rgb(100 116 139);
-}
-
-.ia-avatar-picker__choice--selected {
-  border-color: var(--w-500, #1f93ff);
-}
-
-.ia-avatar-picker__choice-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 9999px;
-  object-fit: cover;
-  display: block;
-  background: rgb(248 250 252);
-}
-
-.dark .ia-avatar-picker__choice-img {
-  background: rgb(30 41 59);
-}
-</style>

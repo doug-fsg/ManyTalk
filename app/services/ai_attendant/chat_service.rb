@@ -83,7 +83,7 @@ class AiAttendant::ChatService
         end
         if handed_off
           credits = sandbox? ? 0 : credits_from(tokens)
-          PlatformAi::QuotaGuard.charge!(account: account, credits: credits) unless sandbox?
+          PlatformAi::QuotaGuard.charge!(account: account, credits: credits, source: 'attendant', tokens: tokens) unless sandbox?
           return result(text: nil, handoff: true, tokens: tokens, credits_charged: credits)
         end
         next
@@ -93,7 +93,7 @@ class AiAttendant::ChatService
       return empty_result(handoff: handed_off, tokens: tokens) if text.blank?
 
       credits = sandbox? ? 0 : credits_from(tokens)
-      PlatformAi::QuotaGuard.charge!(account: account, credits: credits) unless sandbox?
+      PlatformAi::QuotaGuard.charge!(account: account, credits: credits, source: 'attendant', tokens: tokens) unless sandbox?
       return result(text: text, handoff: handed_off, tokens: tokens, credits_charged: credits)
     end
 

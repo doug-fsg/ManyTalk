@@ -173,4 +173,34 @@ describe AutomationRuleListener do
       end
     end
   end
+
+  describe 'monitor_matched' do
+    let(:monitor) { create(:conversation_monitor, account: account) }
+    let!(:automation_rule) { create(:automation_rule, event_name: 'monitor_matched', account: account) }
+    let(:event) do
+      Events::Base.new(
+        Events::Types::MONITOR_MATCHED,
+        Time.zone.now,
+        { conversation: conversation, monitor: monitor, changed_attributes: { 'monitor_id' => [nil, monitor.id] } }
+      )
+    end
+
+    it 'passes the monitor into ConditionsFilterService' do
+      allow(condition_match).to receive(:present?).and_return(true)
+      listener.monitor_matched(event)
+      expect(AutomationRules::ConditionsFilterService).to have_received(:new).with(
+        automation_rule,
+        conversation,
+        hash_including(monitor: monitor)
+      )
+      expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation)
+    end
+
+    it 'does not run actions when performed by automation' do
+      event.data[:performed_by] = automation_rule
+      allow(condition_match).to receive(:present?).and_return(true)
+      listener.monitor_matched(event)
+      expect(AutomationRules::ActionService).not_to have_received(:new)
+    end
+  end
 end

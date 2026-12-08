@@ -18,7 +18,7 @@ unless Rails.env.production?
   GlobalConfig.clear_cache
 
   account = Account.find_or_create_by!(name: 'Acme Inc')
-  account.enable_features!('custom_roles', 'workflows')
+  account.enable_features!('custom_roles', 'workflows', 'monitores_conversa', 'atendimento_ia_nativo')
 
   secondary_account = Account.find_or_create_by!(name: 'Acme Org')
   secondary_account.enable_features!('custom_roles')
@@ -92,4 +92,6 @@ unless Rails.env.production?
   end
 
   Seeders::WorkflowScheduleSeeder.new(account: account).perform!
+
+  Seeders::ConversationMonitorSeeder.new(account: account, inbox: inbox, user: user).perform!
 end

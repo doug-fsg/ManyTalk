@@ -40,6 +40,17 @@ class Api::V1::Accounts::AiAttendantConfigsController < Api::V1::Accounts::BaseC
     head :ok
   end
 
+  def runs
+    scope = Current.account.ai_attendant_runs.where(created_at: 7.days.ago..)
+    recent = scope.includes(:conversation).order(created_at: :desc).limit(20)
+    render json: {
+      days: 7,
+      totals: scope.group(:status).count,
+      skip_reasons: scope.where.not(skip_reason: [nil, '']).group(:skip_reason).count,
+      recent: recent.map { |run| serialize_run(run) }
+    }
+  end
+
   def import
     @ai_attendant_config = AiAttendant::ImportFromManyIa.call(
       account: Current.account,
@@ -87,6 +98,19 @@ class Api::V1::Accounts::AiAttendantConfigsController < Api::V1::Accounts::BaseC
   end
 
   private
+
+  def serialize_run(run)
+    {
+      id: run.id,
+      status: run.status,
+      skip_reason: run.skip_reason,
+      tokens: run.tokens,
+      created_at: run.created_at,
+      conversation_id: run.conversation_id,
+      display_id: run.conversation&.display_id,
+      inbox_id: run.inbox_id
+    }
+  end
 
   def import_payload
     params.to_unsafe_h.except('controller', 'action', 'account_id', 'format')
@@ -191,8 +215,18 @@ class Api::V1::Accounts::AiAttendantConfigsController < Api::V1::Accounts::BaseC
     existing = @ai_attendant_config.reference_files.map(&:blob_id)
     (ids - existing).each do |blob_id|
       blob = ActiveStorage::Blob.find_by(id: blob_id)
-      @ai_attendant_config.reference_files.attach(blob) if blob.present?
+      next if blob.blank?
+      unless reference_blob_allowed?(blob)
+        raise inbox_link_invalid!(@ai_attendant_config, 'Arquivo inválido para esta conta.')
+      end
+
+      @ai_attendant_config.reference_files.attach(blob)
     end
+  end
+
+  def reference_blob_allowed?(blob)
+    owner = blob.metadata['account_id'].to_s
+    owner.present? && owner == Current.account.id.to_s
   end
 
   def rename_reference_files
@@ -273,6 +307,7 @@ class Api::V1::Accounts::AiAttendantConfigsController < Api::V1::Accounts::BaseC
       :schedule_mode,
       :detect_language,
       :debounce_seconds,
+      :resume_when_credits_return,
       :many_ia_config_id,
       :behavior_step_mode,
       behavior_steps: %i[instruction completion_criterion],

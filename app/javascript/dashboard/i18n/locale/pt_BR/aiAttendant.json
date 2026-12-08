@@ -11,6 +11,10 @@
       "STAT_LIMIT": "Cota",
       "STAT_USED": "Usado",
       "STAT_REMAINING": "Restante",
+      "STAT_CONVERSATIONS": "Conversas (atendente)",
+      "STAT_MONITORS": "Monitores",
+      "STAT_OTHER": "Outros",
+      "BREAKDOWN_HELP": "A cota é compartilhada. Conversas são o atendente IA. Monitores incluem classificação ao vivo e análise de conversas antigas.",
       "PROGRESS_LABEL": "Consumo da cota",
       "LIMIT": "Cota: {limit}",
       "USED": "Usado: {used}",
@@ -18,8 +22,51 @@
       "UNLIMITED": "Ilimitada",
       "PAUSED": "Pausado por falta de créditos",
       "PAUSED_HELP": "O atendimento IA está pausado por falta de créditos. Fale com o suporte Manytalks.",
+      "CREDIT_RESUME_HELP": "Se a cota acabar, o atendente pausa sozinho e volta a ligar quando os créditos retornam. A pausa feita no interruptor não liga sozinha.",
       "TOGGLE": "Uso da cota",
       "TOGGLE_HIDE": "Ocultar cota"
+    },
+    "SECTIONS": {
+      "YOUR_ATTENDANTS": "Seus atendentes",
+      "TEMPLATES": "Modelos"
+    },
+    "TEMPLATES": {
+      "TITLE": "Comece com um modelo",
+      "SUBTITLE": "Escolha um ponto de partida e ajuste depois no editor.",
+      "USE": "Usar modelo",
+      "START_BLANK": "Ou começar do zero",
+      "support": {
+        "NAME": "Suporte",
+        "AUDIENCE": "SAC e dúvidas gerais",
+        "SUMMARY": "Cumprimenta, responde com o contexto da empresa e encaminha quando precisar."
+      },
+      "scheduling": {
+        "NAME": "Agendamento",
+        "AUDIENCE": "Marcar horário passo a passo",
+        "SUMMARY": "Modo estrito: coleta nome, serviço e preferência de horário em ordem."
+      },
+      "sales": {
+        "NAME": "Comercial",
+        "AUDIENCE": "Vendas e catálogo",
+        "SUMMARY": "Entende a necessidade, indica opções do contexto e passa para humano na compra."
+      }
+    },
+    "HEALTH": {
+      "TITLE": "Saúde do atendente",
+      "SUBTITLE": "Últimos 7 dias nesta conta.",
+      "TOGGLE": "Saúde",
+      "TOGGLE_HIDE": "Ocultar saúde",
+      "EMPTY": "Nenhuma execução neste período.",
+      "LOAD_ERROR": "Não foi possível carregar a saúde do atendente. Reinicie o servidor da API e atualize a página.",
+      "WHEN": "Quando",
+      "RESULT": "Resultado",
+      "CONVERSATION": "Conversa",
+      "STATUS": {
+        "success": "Respondeu",
+        "handoff": "Encaminhou",
+        "error": "Erro",
+        "skipped": "Não atendeu"
+      }
     },
     "LIST": {
       "404": "Nenhuma configuração de atendente IA nesta conta.",
@@ -146,8 +193,13 @@
         "LABEL": "Espera entre mensagens (segundos)",
         "HELP": "De 1 a 30. Padrão: 5."
       },
+      "RESUME_CREDITS": {
+        "LABEL": "Religar quando os créditos voltarem",
+        "HELP": "Desligado, a pausa por falta de créditos continua até você ativar de novo."
+      },
       "ACTIVE": {
-        "LABEL": "Ativar atendente"
+        "LABEL": "Ativar atendente",
+        "HELP": "Salve desligado, teste e só então ative na caixa de entrada."
       },
       "VARIABLES_HINT": "Digite { para inserir anexo nos campos de texto.",
       "FILES": {
@@ -159,6 +211,7 @@
         "COPY_ERROR": "Não foi possível copiar a variável",
         "DROP_LABEL": "Solte o arquivo aqui ou clique para escolher",
         "DROP_HINT": "Até 10 arquivos, 10 MB cada.",
+        "ONBOARDING": "Depois do envio, dê um nome curto. No roteiro, uma linha só com {{anexo:nome}} envia o arquivo ao cliente.",
         "UPLOADING": "Enviando…",
         "REMOVE": "Remover arquivo",
         "MAX_ERROR": "Você já adicionou o máximo de 10 arquivos",
@@ -174,31 +227,31 @@
         "TOKEN_SAVE_BLOCKED": "Corrija o anexo {token} antes de salvar. O nome não bate com nenhum arquivo da lista."
       },
       "SUBMIT": "Salvar",
-      "CANCEL": "Cancelar"
-    },
-    "TABS": {
-      "IDENTITY": "Identidade",
-      "PLAYBOOK": "Roteiro",
-      "RULES": "Contexto e transferência",
-      "OPERATION": "Operação",
-      "IDENTITY_HELP": "Caixa, nome e personalidade.",
-      "PLAYBOOK_HELP": "Passos que a IA deve seguir.",
-      "RULES_HELP": "Empresa, limites e encaminhamento.",
-      "OPERATION_HELP": "Horário, espera e ativação."
-    },
-    "SECTIONS": {
-      "SETUP": "Caixa de entrada e identidade",
-      "SETUP_HELP": "Escolha onde o atendente atua e como ele será identificado nas conversas.",
-      "PERSONA": "Personalidade",
-      "PERSONA_HELP": "Papel, responsabilidades e objetivo.",
-      "PLAYBOOK": "Roteiro de atendimento",
-      "PLAYBOOK_HELP": "Passos em sequência que a IA deve seguir durante a conversa.",
-      "KNOWLEDGE": "Contexto e limites",
-      "KNOWLEDGE_HELP": "Informações da empresa e assuntos que o atendente deve evitar.",
-      "HANDOFF": "Encaminhamento para humano",
-      "HANDOFF_HELP": "Quando transferir e o que avisar ao cliente.",
-      "OPERATION": "Funcionamento",
-      "OPERATION_HELP": "Horários, tempo de espera entre mensagens e opções avançadas."
+      "CANCEL": "Cancelar",
+      "TABS": {
+        "IDENTITY": "Identidade",
+        "PLAYBOOK": "Roteiro",
+        "RULES": "Contexto e transferência",
+        "OPERATION": "Operação",
+        "IDENTITY_HELP": "Caixa, nome e personalidade.",
+        "PLAYBOOK_HELP": "Passos que a IA deve seguir.",
+        "RULES_HELP": "Empresa, limites e encaminhamento.",
+        "OPERATION_HELP": "Horário, espera e ativação."
+      },
+      "SECTIONS": {
+        "SETUP": "Caixa de entrada e identidade",
+        "SETUP_HELP": "Escolha onde o atendente atua e como ele será identificado nas conversas.",
+        "PERSONA": "Personalidade",
+        "PERSONA_HELP": "Papel, responsabilidades e objetivo.",
+        "PLAYBOOK": "Roteiro de atendimento",
+        "PLAYBOOK_HELP": "Passos em sequência que a IA deve seguir durante a conversa.",
+        "KNOWLEDGE": "Contexto e limites",
+        "KNOWLEDGE_HELP": "Informações da empresa e assuntos que o atendente deve evitar.",
+        "HANDOFF": "Encaminhamento para humano",
+        "HANDOFF_HELP": "Quando transferir e o que avisar ao cliente.",
+        "OPERATION": "Funcionamento",
+        "OPERATION_HELP": "Horários, tempo de espera entre mensagens e opções avançadas."
+      }
     },
     "ADD": {
       "TITLE": "Nova configuração de IA",

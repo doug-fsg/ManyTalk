@@ -62,4 +62,7 @@ module Events::Types
 
   # form events
   FORM_SUBMITTED = 'form.submitted'
+
+  # conversation monitors — underscore so AutomationRule.event_name matches the listener method
+  MONITOR_MATCHED = 'monitor_matched'
 end

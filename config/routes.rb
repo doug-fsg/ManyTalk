@@ -102,9 +102,23 @@ Rails.application.routes.draw do
           resources :macros, only: [:index, :create, :show, :update, :destroy] do
             post :execute, on: :member
           end
+          resources :conversation_monitors, only: [:index, :create, :show, :update, :destroy] do
+            collection do
+              post :preview
+              get 'preview/:token', action: :preview_status
+            end
+            member do
+              get :timeseries
+              get :conversations
+              get :scan_estimate
+              post :scans, action: :create_scan
+              get 'scans/:scan_id', action: :show_scan
+            end
+          end
           resources :ai_attendant_configs, only: [:index, :create, :show, :update, :destroy] do
             post :test, on: :member
             post :import, on: :collection
+            get :runs, on: :collection
           end
           resource :ai_usage, only: :show, controller: 'ai_usage'
           resources :sla_policies, only: [:index, :create, :show, :update, :destroy]

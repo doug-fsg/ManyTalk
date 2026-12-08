@@ -60,7 +60,7 @@ const progressBarClass = computed(() => {
       </span>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
       <div
         class="rounded-lg border border-slate-100 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/60 px-3 py-2.5"
       >
@@ -100,6 +100,45 @@ const progressBarClass = computed(() => {
         </p>
       </div>
     </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+      <div
+        class="rounded-lg border border-slate-100 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/60 px-3 py-2.5"
+      >
+        <p class="text-[0.65rem] uppercase tracking-wide text-slate-500 dark:text-slate-400 m-0 mb-1">
+          {{ $t('AI_ATTENDANT.USAGE.STAT_CONVERSATIONS') }}
+        </p>
+        <p class="text-lg font-semibold text-slate-900 dark:text-slate-100 m-0">
+          {{ formatUsageNumber(usage.conversations) }}
+        </p>
+      </div>
+      <div
+        class="rounded-lg border border-slate-100 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/60 px-3 py-2.5"
+      >
+        <p class="text-[0.65rem] uppercase tracking-wide text-slate-500 dark:text-slate-400 m-0 mb-1">
+          {{ $t('AI_ATTENDANT.USAGE.STAT_MONITORS') }}
+        </p>
+        <p class="text-lg font-semibold text-slate-900 dark:text-slate-100 m-0">
+          {{ formatUsageNumber(usage.monitors) }}
+        </p>
+      </div>
+      <div
+        class="rounded-lg border border-slate-100 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/60 px-3 py-2.5"
+      >
+        <p class="text-[0.65rem] uppercase tracking-wide text-slate-500 dark:text-slate-400 m-0 mb-1">
+          {{ $t('AI_ATTENDANT.USAGE.STAT_OTHER') }}
+        </p>
+        <p class="text-lg font-semibold text-slate-900 dark:text-slate-100 m-0">
+          {{ formatUsageNumber(usage.other) }}
+        </p>
+      </div>
+    </div>
+    <p class="text-xs text-slate-500 dark:text-slate-400 m-0 mb-2">
+      {{ $t('AI_ATTENDANT.USAGE.BREAKDOWN_HELP') }}
+    </p>
+    <p class="text-xs text-slate-500 dark:text-slate-400 m-0 mb-4">
+      {{ $t('AI_ATTENDANT.USAGE.CREDIT_RESUME_HELP') }}
+    </p>
 
     <p
       v-if="usage.paused"

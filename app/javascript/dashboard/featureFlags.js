@@ -3,6 +3,7 @@ export const FEATURE_FLAGS = {
   WOOFED: 'kanban',
   IA: 'inteligencia_artificial',
   ATENDIMENTO_IA_NATIVO: 'atendimento_ia_nativo',
+  CONVERSATION_MONITORS: 'monitores_conversa',
   AGENT_MANAGEMENT: 'agent_management',
   AUTO_RESOLVE_CONVERSATIONS: 'auto_resolve_conversations',
   AUTOMATIONS: 'automations',

@@ -13,6 +13,7 @@ module Workflows
       conversation_resolved
       message_created
       form_submitted
+      monitor_matched
     ].freeze
 
     ALLOWED_ACTION_NAMES = %w[

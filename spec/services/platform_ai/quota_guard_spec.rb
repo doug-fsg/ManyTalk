@@ -53,6 +53,16 @@ RSpec.describe PlatformAi::QuotaGuard do
 
       expect(config.reload).to have_attributes(active: false, pause_reason: 'no_credits')
     end
+
+    it 'records a credit event when a source is provided' do
+      account = create(:account, ai_credit_limit: 100, ai_credits_used: 0)
+
+      described_class.charge!(account: account, credits: 1.5, source: 'monitor', tokens: 1500)
+
+      event = PlatformAi::CreditEvent.last
+      expect(event).to have_attributes(account_id: account.id, source: 'monitor', tokens: 1500)
+      expect(event.credits).to eq(1.5)
+    end
   end
 end
 

@@ -69,6 +69,7 @@ const TRIGGER_LABEL_I18N_KEYS = {
   contact_kanban_stage_idle:
     'WORKFLOW.LIST.TRIGGER_LABELS.contact_kanban_stage_idle',
   form_submitted: 'WORKFLOW.LIST.TRIGGER_LABELS.form_submitted',
+  monitor_matched: 'WORKFLOW.LIST.TRIGGER_LABELS.monitor_matched',
 };
 
 const triggerLabel = computed(() => {

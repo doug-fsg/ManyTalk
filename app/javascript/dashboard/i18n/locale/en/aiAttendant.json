@@ -11,6 +11,10 @@
       "STAT_LIMIT": "Quota",
       "STAT_USED": "Used",
       "STAT_REMAINING": "Remaining",
+      "STAT_CONVERSATIONS": "Conversations (attendant)",
+      "STAT_MONITORS": "Monitors",
+      "STAT_OTHER": "Other",
+      "BREAKDOWN_HELP": "Quota is shared. Conversations is the AI attendant. Monitors include live classification and past conversation analysis.",
       "PROGRESS_LABEL": "Quota consumption",
       "LIMIT": "Quota: {limit}",
       "USED": "Used: {used}",
@@ -18,8 +22,51 @@
       "UNLIMITED": "Unlimited",
       "PAUSED": "Paused. Quota reached",
       "PAUSED_HELP": "AI attendance is paused because the quota was reached. Contact Manytalks support.",
+      "CREDIT_RESUME_HELP": "If the quota runs out, the attendant pauses on its own and turns back on when credits return. A pause you set with the switch stays off.",
       "TOGGLE": "Quota usage",
       "TOGGLE_HIDE": "Hide quota"
+    },
+    "SECTIONS": {
+      "YOUR_ATTENDANTS": "Your attendants",
+      "TEMPLATES": "Templates"
+    },
+    "TEMPLATES": {
+      "TITLE": "Start from a template",
+      "SUBTITLE": "Pick a starting point and refine it in the editor.",
+      "USE": "Use template",
+      "START_BLANK": "Or start from scratch",
+      "support": {
+        "NAME": "Support",
+        "AUDIENCE": "Help desk and general questions",
+        "SUMMARY": "Greets, answers from company context, and hands off when needed."
+      },
+      "scheduling": {
+        "NAME": "Scheduling",
+        "AUDIENCE": "Book appointments step by step",
+        "SUMMARY": "Strict mode: collects name, service, and time preference in order."
+      },
+      "sales": {
+        "NAME": "Sales",
+        "AUDIENCE": "Sales and catalog",
+        "SUMMARY": "Understands needs, suggests options from context, hands off to close."
+      }
+    },
+    "HEALTH": {
+      "TITLE": "Attendant health",
+      "SUBTITLE": "Last 7 days on this account.",
+      "TOGGLE": "Health",
+      "TOGGLE_HIDE": "Hide health",
+      "EMPTY": "No runs in this period.",
+      "LOAD_ERROR": "Could not load attendant health. Restart the API server and refresh the page.",
+      "WHEN": "When",
+      "RESULT": "Result",
+      "CONVERSATION": "Conversation",
+      "STATUS": {
+        "success": "Replied",
+        "handoff": "Handed off",
+        "error": "Error",
+        "skipped": "Skipped"
+      }
     },
     "LIST": {
       "404": "No AI attendant configurations on this account.",
@@ -146,8 +193,13 @@
         "LABEL": "Wait between messages (seconds)",
         "HELP": "From 1 to 30. Default: 5."
       },
+      "RESUME_CREDITS": {
+        "LABEL": "Turn back on when credits return",
+        "HELP": "When off, a pause caused by missing credits stays until you enable the attendant again."
+      },
       "ACTIVE": {
-        "LABEL": "Enable attendant"
+        "LABEL": "Enable attendant",
+        "HELP": "Save it off, test it, then turn it on for the inbox."
       },
       "VARIABLES_HINT": "Type { to insert an attachment in text fields.",
       "FILES": {
@@ -159,6 +211,7 @@
         "COPY_ERROR": "Unable to copy the variable",
         "DROP_LABEL": "Drop a file here or click to choose",
         "DROP_HINT": "Up to 10 files, 10 MB each.",
+        "ONBOARDING": "After upload, give it a short name. A line that is only {{anexo:name}} sends that file to the customer.",
         "UPLOADING": "Uploading…",
         "REMOVE": "Remove file",
         "MAX_ERROR": "You already added the maximum of 10 files",
@@ -174,31 +227,31 @@
         "TOKEN_SAVE_BLOCKED": "Fix attachment {token} before saving. It does not match any file in the list."
       },
       "SUBMIT": "Save",
-      "CANCEL": "Cancel"
-    },
-    "TABS": {
-      "IDENTITY": "Identity",
-      "PLAYBOOK": "Playbook",
-      "RULES": "Context and handoff",
-      "OPERATION": "Operation",
-      "IDENTITY_HELP": "Inbox, attendant name, and personality.",
-      "PLAYBOOK_HELP": "Sequential steps the AI should follow.",
-      "RULES_HELP": "Company information, boundaries, and human handoff.",
-      "OPERATION_HELP": "Schedule, message wait time, and activation."
-    },
-    "SECTIONS": {
-      "SETUP": "Inbox and identity",
-      "SETUP_HELP": "Choose where the attendant runs and how it is identified in conversations.",
-      "PERSONA": "Personality",
-      "PERSONA_HELP": "Role, responsibilities, and goal.",
-      "PLAYBOOK": "Service playbook",
-      "PLAYBOOK_HELP": "Sequential steps the AI should follow during the conversation.",
-      "KNOWLEDGE": "Context and boundaries",
-      "KNOWLEDGE_HELP": "Company information and topics the attendant should avoid.",
-      "HANDOFF": "Human handoff",
-      "HANDOFF_HELP": "When to transfer the conversation and what to tell the customer.",
-      "OPERATION": "Operation",
-      "OPERATION_HELP": "Schedule, wait time between messages, and advanced options."
+      "CANCEL": "Cancel",
+      "TABS": {
+        "IDENTITY": "Identity",
+        "PLAYBOOK": "Playbook",
+        "RULES": "Context and handoff",
+        "OPERATION": "Operation",
+        "IDENTITY_HELP": "Inbox, attendant name, and personality.",
+        "PLAYBOOK_HELP": "Sequential steps the AI should follow.",
+        "RULES_HELP": "Company information, boundaries, and human handoff.",
+        "OPERATION_HELP": "Schedule, message wait time, and activation."
+      },
+      "SECTIONS": {
+        "SETUP": "Inbox and identity",
+        "SETUP_HELP": "Choose where the attendant runs and how it is identified in conversations.",
+        "PERSONA": "Personality",
+        "PERSONA_HELP": "Role, responsibilities, and goal.",
+        "PLAYBOOK": "Service playbook",
+        "PLAYBOOK_HELP": "Sequential steps the AI should follow during the conversation.",
+        "KNOWLEDGE": "Context and boundaries",
+        "KNOWLEDGE_HELP": "Company information and topics the attendant should avoid.",
+        "HANDOFF": "Human handoff",
+        "HANDOFF_HELP": "When to transfer the conversation and what to tell the customer.",
+        "OPERATION": "Operation",
+        "OPERATION_HELP": "Schedule, wait time between messages, and advanced options."
+      }
     },
     "ADD": {
       "TITLE": "New AI configuration",

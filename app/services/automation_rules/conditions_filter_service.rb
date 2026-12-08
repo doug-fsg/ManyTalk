@@ -21,6 +21,7 @@ class AutomationRules::ConditionsFilterService < FilterService
     @conversation_filters = @filters['conversations']
     @contact_filters = @filters['contacts']
     @message_filters = @filters['messages']
+    @event_filters = @filters['events'] || {}
 
     @options = options
     @changed_attributes = options[:changed_attributes]
@@ -68,6 +69,11 @@ class AutomationRules::ConditionsFilterService < FilterService
   end
 
   def apply_filter(query_hash, current_index)
+    if query_hash['attribute_key'] == 'monitor_id' || @event_filters[query_hash['attribute_key']]
+      @query_string += event_attribute_query_string(query_hash.with_indifferent_access)
+      return
+    end
+
     conversation_filter = @conversation_filters[query_hash['attribute_key']]
     contact_filter = @contact_filters[query_hash['attribute_key']]
     message_filter = @message_filters[query_hash['attribute_key']]
@@ -174,6 +180,24 @@ class AutomationRules::ConditionsFilterService < FilterService
 
   def filter_config
     @filter_config || { entity: 'Conversation', table_name: 'conversations' }
+  end
+
+  def event_attribute_query_string(query_hash)
+    query_operator = query_hash['query_operator']
+    values = Array(query_hash['values']).map(&:to_s)
+    actual = event_monitor_id.to_s
+    included = actual.present? && values.include?(actual)
+    matches = query_hash['filter_operator'] == 'not_equal_to' ? !included : included
+    " #{matches ? 'TRUE' : 'FALSE'} #{query_operator} "
+  end
+
+  def event_monitor_id
+    return @options[:monitor].id if @options[:monitor].respond_to?(:id)
+
+    changed = @changed_attributes || @options[:changed_attributes]
+    return if changed.blank?
+
+    Array(changed.with_indifferent_access['monitor_id']).last
   end
 
   private

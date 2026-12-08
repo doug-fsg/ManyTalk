@@ -16,6 +16,22 @@ class WorkflowListener < BaseListener
     dispatch_conversation(event, 'conversation_opened')
   end
 
+  def monitor_matched(event)
+    conversation = event.data[:conversation]
+    return if conversation.blank?
+    return if external_whatsapp_conversation?(conversation)
+
+    monitor = event.data[:monitor]
+    monitor_id = monitor.respond_to?(:id) ? monitor.id : monitor
+    Workflows::ProcessEventJob.perform_later(
+      'monitor_matched',
+      conversation.account_id,
+      conversation.id,
+      nil,
+      { 'monitor_id' => [nil, monitor_id] }
+    )
+  end
+
   def conversation_resolved(event)
     conversation = event.data[:conversation]
     Workflows::ProcessEventJob.perform_later(

@@ -143,7 +143,8 @@
         "contact_kanban_stage_created": "CRM stage created",
         "contact_kanban_stage_changed": "CRM stage changed",
         "contact_kanban_stage_idle": "Idle on CRM stage",
-        "form_submitted": "Form submitted"
+        "form_submitted": "Form submitted",
+        "monitor_matched": "Conversation monitor matched"
       }
     },
     "DELETE_MODAL": {

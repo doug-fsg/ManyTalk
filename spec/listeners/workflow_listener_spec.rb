@@ -34,4 +34,19 @@ RSpec.describe WorkflowListener do
       expect(WorkflowEnrollment).to have_received(:handle_reply!).with(conversation, message)
     end
   end
+
+  describe '#monitor_matched' do
+    it 'enqueues ProcessEventJob with monitor_id in changed_attributes' do
+      monitor = create(:conversation_monitor, account: account)
+      event = Events::Base.new(
+        Events::Types::MONITOR_MATCHED,
+        Time.zone.now,
+        { conversation: conversation, monitor: monitor }
+      )
+
+      expect { listener.monitor_matched(event) }
+        .to have_enqueued_job(Workflows::ProcessEventJob)
+        .with('monitor_matched', account.id, conversation.id, nil, { 'monitor_id' => [nil, monitor.id] })
+    end
+  end
 end

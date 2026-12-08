@@ -80,7 +80,8 @@ module Events
       Events::Types::NOTIFICATION_UPDATED => :notification,
       Events::Types::NOTIFICATION_DELETED => :notification,
       Events::Types::WEBWIDGET_TRIGGERED => :contact_inbox,
-      Events::Types::WORKFLOW_ENROLLMENT_UPDATED => :enrollment
+      Events::Types::WORKFLOW_ENROLLMENT_UPDATED => :enrollment,
+      Events::Types::MONITOR_MATCHED => :conversation
     }.freeze
   end
 end

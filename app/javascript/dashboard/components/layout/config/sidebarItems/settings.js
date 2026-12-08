@@ -50,6 +50,8 @@ const settings = accountId => ({
     'settings_ia',
     'settings_ia_new',
     'settings_ia_edit',
+    'settings_monitors_index',
+    'settings_monitors_show',
   ],
   menuItems: [
     {
@@ -224,6 +226,21 @@ const settings = accountId => ({
       toState: frontendURL(`accounts/${accountId}/settings/ia`),
       toStateName: 'settings_ia',
       featureFlags: [FEATURE_FLAGS.IA, FEATURE_FLAGS.ATENDIMENTO_IA_NATIVO],
+    },
+    {
+      icon: 'book-pulse',
+      label: 'CONVERSATION_MONITORS',
+      hasSubMenu: false,
+      meta: {
+        permissions: ['administrator'],
+      },
+      toState: frontendURL(`accounts/${accountId}/settings/monitors`),
+      toStateName: 'settings_monitors_index',
+      featureFlags: [
+        FEATURE_FLAGS.ATENDIMENTO_IA_NATIVO,
+        FEATURE_FLAGS.CONVERSATION_MONITORS,
+      ],
+      featureFlagsRequireAll: true,
     },
   ],
 });

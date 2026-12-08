@@ -13,6 +13,10 @@ class AiAttendantAPI extends ApiClient {
   getUsage() {
     return axios.get(`${this.baseUrl()}/ai_usage`);
   }
+
+  getRuns() {
+    return axios.get(`${this.url}/runs`);
+  }
 }
 
 export default new AiAttendantAPI();

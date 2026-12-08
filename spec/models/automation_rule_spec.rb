@@ -54,6 +54,20 @@ RSpec.describe AutomationRule do
       expect(rule.valid?).to be true
     end
 
+    it 'accepts monitor_id as a condition attribute' do
+      params[:event_name] = 'monitor_matched'
+      params[:conditions] = [
+        {
+          attribute_key: 'monitor_id',
+          filter_operator: 'equal_to',
+          values: [1],
+          query_operator: nil
+        }
+      ]
+      rule = FactoryBot.build(:automation_rule, params)
+      expect(rule.valid?).to be true
+    end
+
     it 'returns invalid record' do
       params[:conditions][0].delete('query_operator')
       rule = FactoryBot.build(:automation_rule, params)

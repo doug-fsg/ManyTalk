@@ -6,6 +6,7 @@ import {
 import {
   DEFAULT_MESSAGE_CREATED_CONDITION,
   DEFAULT_CONVERSATION_OPENED_CONDITION,
+  DEFAULT_MONITOR_MATCHED_CONDITION,
   DEFAULT_OTHER_CONDITION,
   DEFAULT_ACTIONS,
   MESSAGE_CONDITION_VALUES,
@@ -144,6 +145,7 @@ export const getConditionOptions = ({
   statusFilterOptions,
   teams,
   kanbanAttributes,
+  monitors,
   type,
 }) => {
   if (isCustomAttributeCheckbox(customAttributes, type)) {
@@ -175,6 +177,10 @@ export const getConditionOptions = ({
         }))
       : [],
     labels: labels ? generateConditionOptions(labels, 'title') : [],
+    monitor_id: (monitors || []).map(monitor => ({
+      id: monitor.id,
+      name: monitor.name,
+    })),
   };
 
   return conditionFilterMaps[type];
@@ -196,6 +202,9 @@ export const getDefaultConditions = eventName => {
   }
   if (eventName === 'conversation_opened') {
     return DEFAULT_CONVERSATION_OPENED_CONDITION;
+  }
+  if (eventName === 'monitor_matched') {
+    return DEFAULT_MONITOR_MATCHED_CONDITION;
   }
   return DEFAULT_OTHER_CONDITION;
 };

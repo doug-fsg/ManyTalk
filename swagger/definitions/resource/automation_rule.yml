@@ -2,12 +2,14 @@ type: object
 properties:
   event_name:
     type: string
-    description: Automation Rule event, on which we call the actions(conversation_created, conversation_updated, conversation_resolved, message_created)
+    description: Automation Rule event, on which we call the actions(conversation_created, conversation_updated, conversation_resolved, message_created, conversation_opened, monitor_matched)
     enum:
       - conversation_created
       - conversation_updated
       - conversation_resolved
       - message_created
+      - conversation_opened
+      - monitor_matched
     example: message_created
   name:
     type: string

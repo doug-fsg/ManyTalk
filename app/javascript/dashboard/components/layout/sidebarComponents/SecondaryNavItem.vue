@@ -171,9 +171,11 @@ export default {
     isMenuFeatureEnabled() {
       const flags = this.menuItem.featureFlags;
       if (Array.isArray(flags) && flags.length) {
-        return flags.some(flag =>
-          this.isFeatureEnabledonAccount(this.accountId, flag)
-        );
+        const enabled = flag =>
+          this.isFeatureEnabledonAccount(this.accountId, flag);
+        return this.menuItem.featureFlagsRequireAll
+          ? flags.every(enabled)
+          : flags.some(enabled);
       }
       if (!this.menuItem.featureFlag) return true;
 

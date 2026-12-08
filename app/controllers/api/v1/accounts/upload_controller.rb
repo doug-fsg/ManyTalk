@@ -4,7 +4,8 @@ class Api::V1::Accounts::UploadController < Api::V1::Accounts::BaseController
       key: nil,
       io: params[:attachment].tempfile,
       filename: params[:attachment].original_filename,
-      content_type: params[:attachment].content_type
+      content_type: params[:attachment].content_type,
+      metadata: { 'account_id' => Current.account.id.to_s }
     )
     file_blob.save!
 

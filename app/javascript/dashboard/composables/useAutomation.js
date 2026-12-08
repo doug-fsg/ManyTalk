@@ -1,7 +1,8 @@
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useStoreGetters, useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from './useI18n';
+import ConversationMonitorsAPI from 'dashboard/api/conversationMonitors';
 import languages from 'dashboard/components/widgets/conversation/advancedFilterItems/languages';
 import countries from 'shared/constants/countries';
 import {
@@ -33,6 +34,15 @@ export function useAutomation() {
   const labels = useMapGetter('labels/getLabels');
   const teams = useMapGetter('teams/getTeams');
   const slaPolicies = useMapGetter('sla/getSLA');
+  const monitors = ref([]);
+
+  ConversationMonitorsAPI.get()
+    .then(response => {
+      monitors.value = response.data.payload || [];
+    })
+    .catch(() => {
+      monitors.value = [];
+    });
 
   const booleanFilterOptions = computed(() => [
     { id: true, name: t('FILTER.ATTRIBUTE_LABELS.TRUE') },
@@ -84,6 +94,7 @@ export function useAutomation() {
       statusFilterOptions: statusFilterOptions.value,
       teams: teams.value,
       kanbanAttributes: kanbanPipelineAttributes.value,
+      monitors: monitors.value,
       languages,
       countries,
       type,
@@ -347,6 +358,11 @@ export function useAutomation() {
     automationTypes.conversation_opened.conditions.push(
       ...manifestedCustomAttributes
     );
+    if (automationTypes.monitor_matched) {
+      automationTypes.monitor_matched.conditions.push(
+        ...manifestedCustomAttributes
+      );
+    }
   };
 
   return {

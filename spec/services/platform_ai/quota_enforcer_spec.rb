@@ -34,5 +34,20 @@ RSpec.describe PlatformAi::QuotaEnforcer do
       expect(config.reload).to have_attributes(active: true, pause_reason: nil)
       expect(admin_paused.reload).to have_attributes(active: false, pause_reason: 'admin')
     end
+
+    it 'keeps no_credits configs paused when auto resume is off' do
+      account = create(:account, ai_credit_limit: 200, ai_credits_used: 100)
+      config = create(
+        :ai_attendant_config,
+        account: account,
+        active: false,
+        pause_reason: 'no_credits',
+        resume_when_credits_return: false
+      )
+
+      described_class.sync!(account: account)
+
+      expect(config.reload).to have_attributes(active: false, pause_reason: 'no_credits')
+    end
   end
 end

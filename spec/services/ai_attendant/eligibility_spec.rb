@@ -78,10 +78,10 @@ RSpec.describe AiAttendant::Eligibility do
       expect(result).to eq(eligible: false, reason: 'unsupported_media')
     end
 
-    it 'rejects incoming audio with reason audio_unsupported' do
+    it 'accepts incoming audio so it can be transcribed' do
       message.attachments.create!(account_id: account.id, file_type: :audio)
 
-      expect(result).to eq(eligible: false, reason: 'audio_unsupported')
+      expect(result).to eq(eligible: true, reason: nil)
     end
 
     it 'rejects the conversation after handoff' do

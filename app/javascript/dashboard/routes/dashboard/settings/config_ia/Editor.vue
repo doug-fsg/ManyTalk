@@ -24,7 +24,8 @@ import {
   avatarPreviewUrl,
   isValidAvatarId,
 } from './aiAttendantAvatars';
-import AiAttendantAvatarPicker from './AiAttendantAvatarPicker.vue';
+import AiAttendantNameInput from './AiAttendantNameInput.vue';
+import { PLAYBOOK_TEMPLATES } from './aiAttendantPlaybookTemplates';
 
 const inputStyles = {
   borderRadius: '12px',
@@ -49,6 +50,7 @@ const emptyForm = () => ({
   schedule_mode: 'always',
   detect_language: false,
   debounce_seconds: 5,
+  resume_when_credits_return: true,
   active: false,
 });
 
@@ -83,10 +85,10 @@ provide(FILE_VARIABLES_KEY, fileVariables);
 provide(VARIABLE_INSERT_KEY, variableInsertTarget);
 
 const tabs = computed(() => [
-  { key: 'identity', name: t('AI_ATTENDANT.TABS.IDENTITY') },
-  { key: 'playbook', name: t('AI_ATTENDANT.TABS.PLAYBOOK') },
-  { key: 'rules', name: t('AI_ATTENDANT.TABS.RULES') },
-  { key: 'operation', name: t('AI_ATTENDANT.TABS.OPERATION') },
+  { key: 'identity', name: t('AI_ATTENDANT.FORM.TABS.IDENTITY') },
+  { key: 'playbook', name: t('AI_ATTENDANT.FORM.TABS.PLAYBOOK') },
+  { key: 'rules', name: t('AI_ATTENDANT.FORM.TABS.RULES') },
+  { key: 'operation', name: t('AI_ATTENDANT.FORM.TABS.OPERATION') },
 ]);
 
 const activeTabKey = computed(
@@ -188,6 +190,7 @@ const payload = () => {
     schedule_mode: form.value.schedule_mode,
     detect_language: form.value.detect_language,
     debounce_seconds: Number(form.value.debounce_seconds) || 5,
+    resume_when_credits_return: Boolean(form.value.resume_when_credits_return),
     active,
     pause_reason: pauseReasonForSave(active),
     ...fileSavePayload.value,
@@ -214,12 +217,22 @@ const applyConfig = config => {
     schedule_mode: config.schedule_mode || 'always',
     detect_language: Boolean(config.detect_language),
     debounce_seconds: config.debounce_seconds || 5,
+    resume_when_credits_return: config.resume_when_credits_return !== false,
     active: Boolean(config.active),
   };
   behaviorStepsSeed.value = normalizeBehaviorSteps(config.behavior_steps);
   referenceFilesSeed.value = config.reference_files || [];
   showTopicsField.value = Boolean(form.value.topics_to_avoid_text);
   showHandoffMessageField.value = Boolean(form.value.handoff_customer_message);
+};
+
+const applyPlaybookTemplate = template => {
+  if (!template) return;
+  form.value.agent_role = template.role;
+  form.value.agent_duties = template.duties;
+  form.value.agent_objective = template.objective;
+  form.value.behavior_step_mode = template.mode || 'guide';
+  behaviorStepsSeed.value = normalizeBehaviorSteps(template.steps);
 };
 
 const loadEditor = async () => {
@@ -232,6 +245,17 @@ const loadEditor = async () => {
     referenceFilesSeed.value = [];
     showTopicsField.value = false;
     showHandoffMessageField.value = false;
+    const templateId = route.query.template;
+    if (typeof templateId === 'string') {
+      const template = PLAYBOOK_TEMPLATES.find(item => item.id === templateId);
+      if (template) applyPlaybookTemplate(template);
+      const { template: _discard, ...queryWithoutTemplate } = route.query;
+      router.replace({
+        name: route.name,
+        params: route.params,
+        query: queryWithoutTemplate,
+      });
+    }
     return;
   }
   isLoading.value = true;
@@ -428,6 +452,10 @@ const applyHandoffConditions = value => {
   form.value.handoff_conditions = value;
 };
 
+const setAvatarId = id => {
+  form.value.avatar_id = id;
+};
+
 const testAgentName = computed(
   () => form.value.digital_agent_name || t('AI_ATTENDANT.LIST.UNNAMED_AGENT')
 );
@@ -509,18 +537,18 @@ const testInboxName = computed(() => {
           <div
             class="ia-identity-setup flex flex-col gap-4 min-w-0 lg:col-span-2"
           >
-            <div class="flex flex-wrap items-end gap-4">
-              <AiAttendantAvatarPicker
-                v-model="form.avatar_id"
-                class="shrink-0"
-              />
-              <woot-input
-                v-model="form.digital_agent_name"
-                class="ia-agent-name-input flex-1 min-w-[10rem] max-w-xs mb-0"
-                :label="$t('AI_ATTENDANT.FORM.NAME.LABEL')"
+            <label class="mb-0 min-w-0 w-full max-w-md">
+              <span class="ia-field-label">
+                {{ $t('AI_ATTENDANT.FORM.NAME.LABEL') }}
+              </span>
+              <AiAttendantNameInput
+                :name="form.digital_agent_name"
+                :avatar-id="form.avatar_id"
                 :placeholder="$t('AI_ATTENDANT.FORM.NAME.PLACEHOLDER')"
+                @update:name="form.digital_agent_name = $event"
+                @update:avatarId="setAvatarId"
               />
-            </div>
+            </label>
 
             <label class="input-container min-w-0 mb-0">
               <span>{{ $t('AI_ATTENDANT.FORM.INBOX.LABEL') }}</span>
@@ -551,7 +579,7 @@ const testInboxName = computed(() => {
             <p
               class="text-sm font-medium text-slate-800 dark:text-slate-100 m-0"
             >
-              {{ $t('AI_ATTENDANT.SECTIONS.PERSONA') }}
+              {{ $t('AI_ATTENDANT.FORM.SECTIONS.PERSONA') }}
             </p>
 
             <label class="mb-0">
@@ -639,7 +667,7 @@ const testInboxName = computed(() => {
           <p
             class="text-sm font-medium text-slate-800 dark:text-slate-100 mt-4 mb-3"
           >
-            {{ $t('AI_ATTENDANT.SECTIONS.HANDOFF') }}
+            {{ $t('AI_ATTENDANT.FORM.SECTIONS.HANDOFF') }}
           </p>
 
           <div
@@ -691,22 +719,32 @@ const testInboxName = computed(() => {
         </div>
 
         <div v-show="activeTabKey === 'operation'" class="flex flex-col">
-          <label>
-            {{ $t('AI_ATTENDANT.FORM.SCHEDULE.LABEL') }}
-            <select v-model="form.schedule_mode">
+          <label class="ia-operation-field">
+            <span class="ia-field-label">
+              {{ $t('AI_ATTENDANT.FORM.SCHEDULE.LABEL') }}
+            </span>
+            <select v-model="form.schedule_mode" class="ia-operation-select">
               <option v-for="mode in scheduleModes" :key="mode" :value="mode">
                 {{ $t(`AI_ATTENDANT.SCHEDULE.${mode}`) }}
               </option>
             </select>
           </label>
 
-          <woot-input
-            v-model="form.debounce_seconds"
-            class="w-full"
-            type="number"
-            :styles="inputStyles"
-            :label="$t('AI_ATTENDANT.FORM.DEBOUNCE.LABEL')"
-          />
+          <label class="ia-operation-field">
+            <span class="ia-field-label">
+              {{ $t('AI_ATTENDANT.FORM.DEBOUNCE.LABEL') }}
+            </span>
+            <input
+              v-model="form.debounce_seconds"
+              class="ia-operation-select"
+              type="number"
+              min="1"
+              max="30"
+            />
+            <span class="text-xs text-slate-500 dark:text-slate-400 leading-4">
+              {{ $t('AI_ATTENDANT.FORM.DEBOUNCE.HELP') }}
+            </span>
+          </label>
 
           <div
             class="flex min-h-10 items-center text-sm w-full gap-2 border border-solid border-slate-200 dark:border-slate-600 px-3 py-2 rounded-xl justify-between mb-4"
@@ -721,10 +759,32 @@ const testInboxName = computed(() => {
           </div>
 
           <div
+            class="flex min-h-10 items-center text-sm w-full gap-2 border border-solid border-slate-200 dark:border-slate-600 px-3 py-2 rounded-xl justify-between mb-4"
+          >
+            <span class="flex flex-col min-w-0">
+              <span class="text-slate-700 dark:text-slate-200">
+                {{ $t('AI_ATTENDANT.FORM.RESUME_CREDITS.LABEL') }}
+              </span>
+              <span class="text-xs text-slate-500 dark:text-slate-400 leading-4">
+                {{ $t('AI_ATTENDANT.FORM.RESUME_CREDITS.HELP') }}
+              </span>
+            </span>
+            <woot-switch
+              :value="form.resume_when_credits_return"
+              @input="form.resume_when_credits_return = $event"
+            />
+          </div>
+
+          <div
             class="flex min-h-10 items-center text-sm w-full gap-2 border border-solid border-slate-200 dark:border-slate-600 px-3 py-2 rounded-xl justify-between"
           >
-            <span class="text-slate-700 dark:text-slate-200">
-              {{ $t('AI_ATTENDANT.FORM.ACTIVE.LABEL') }}
+            <span class="flex flex-col min-w-0">
+              <span class="text-slate-700 dark:text-slate-200">
+                {{ $t('AI_ATTENDANT.FORM.ACTIVE.LABEL') }}
+              </span>
+              <span class="text-xs text-slate-500 dark:text-slate-400 leading-4">
+                {{ $t('AI_ATTENDANT.FORM.ACTIVE.HELP') }}
+              </span>
             </span>
             <woot-switch :value="form.active" @input="onToggleActive" />
           </div>
@@ -740,7 +800,6 @@ const testInboxName = computed(() => {
           </woot-button>
         </router-link>
         <woot-button
-          v-if="isEdit"
           variant="smooth"
           color-scheme="secondary"
           :is-loading="isSaving"
@@ -780,20 +839,27 @@ const testInboxName = computed(() => {
   @apply text-slate-800 dark:text-slate-200 block m-0 leading-7 text-sm font-medium;
 }
 
-.ia-identity-setup :deep(.ia-avatar-picker__photo) {
-  width: 64px;
-  height: 64px;
+.ia-operation-field {
+  @apply flex flex-col gap-1 mb-4;
 }
 
-.ia-agent-name-input :deep(input) {
+.ia-operation-select {
   box-sizing: border-box;
-  height: 40px;
+  width: 100%;
   min-height: 40px;
-  margin-bottom: 0 !important;
+  margin: 0;
   padding: 6px 12px;
   border-radius: 12px;
+  border: 1px solid rgb(226 232 240);
+  background: #fff;
   font-size: 14px;
-  line-height: 1.25;
+  color: rgb(15 23 42);
+}
+
+.dark .ia-operation-select {
+  border-color: rgb(71 85 105);
+  background: rgb(15 23 42);
+  color: rgb(241 245 249);
 }
 
 .ia-inbox-multiselect :deep(.multiselect) {

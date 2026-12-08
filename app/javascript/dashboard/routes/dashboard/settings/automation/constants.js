@@ -672,6 +672,99 @@ export const AUTOMATIONS = {
       },
     ],
   },
+  monitor_matched: {
+    conditions: [
+      {
+        key: 'monitor_id',
+        name: 'Monitor',
+        attributeI18nKey: 'MONITOR',
+        inputType: 'search_select',
+        filterOperators: OPERATOR_TYPES_1,
+      },
+      {
+        key: 'status',
+        name: 'Status',
+        attributeI18nKey: 'STATUS',
+        inputType: 'multi_select',
+        filterOperators: OPERATOR_TYPES_1,
+      },
+      {
+        key: 'inbox_id',
+        name: 'Canal de entrada',
+        attributeI18nKey: 'INBOX',
+        inputType: 'multi_select',
+        filterOperators: OPERATOR_TYPES_1,
+      },
+      {
+        key: 'priority',
+        name: 'Prioridade',
+        attributeI18nKey: 'PRIORITY',
+        inputType: 'multi_select',
+        filterOperators: OPERATOR_TYPES_1,
+      },
+      {
+        key: 'email',
+        name: 'Email',
+        attributeI18nKey: 'EMAIL',
+        inputType: 'plain_text',
+        filterOperators: OPERATOR_TYPES_2,
+      },
+      {
+        key: 'phone_number',
+        name: 'Número do telefone',
+        attributeI18nKey: 'PHONE_NUMBER',
+        inputType: 'plain_text',
+        filterOperators: OPERATOR_TYPES_6,
+      },
+    ],
+    actions: [
+      {
+        key: 'add_label',
+        name: 'Adicionar uma etiqueta',
+        attributeI18nKey: 'ADD_LABEL',
+      },
+      {
+        key: 'assign_agent',
+        name: 'Atribuir a um atendente',
+        attributeI18nKey: 'ASSIGN_AGENT',
+      },
+      {
+        key: 'assign_team',
+        name: 'Atribuir a uma equipe',
+        attributeI18nKey: 'ASSIGN_TEAM',
+      },
+      {
+        key: 'send_message',
+        name: 'Enviar uma mensagem',
+        attributeI18nKey: 'SEND_MESSAGE',
+      },
+      {
+        key: 'send_email_to_team',
+        name: 'Enviar um email para a equipe',
+        attributeI18nKey: 'SEND_EMAIL_TO_TEAM',
+      },
+      {
+        key: 'change_priority',
+        name: 'Alterar prioridade',
+        attributeI18nKey: 'CHANGE_PRIORITY',
+      },
+      {
+        key: 'resolve_conversation',
+        name: 'Resolver conversa',
+        attributeI18nKey: 'RESOLVE_CONVERSATION',
+      },
+      {
+        key: 'send_webhook_event',
+        name: 'Enviar webhook',
+        attributeI18nKey: 'SEND_WEBHOOK_EVENT',
+      },
+      {
+        key: 'mute_conversation',
+        name: 'Mutar a conversa',
+        attributeI18nKey: 'MUTE_CONVERSATION',
+      },
+    ],
+  },
 };
 
 export const AUTOMATION_RULE_EVENTS = [
@@ -694,6 +787,10 @@ export const AUTOMATION_RULE_EVENTS = [
   {
     key: 'conversation_opened',
     value: 'Conversa aberta',
+  },
+  {
+    key: 'monitor_matched',
+    value: 'Monitor de conversa deu match',
   },
 ];
 

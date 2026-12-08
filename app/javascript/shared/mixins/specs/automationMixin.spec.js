@@ -1,3 +1,11 @@
+import { vi } from 'vitest';
+
+vi.mock('dashboard/api/conversationMonitors', () => ({
+  default: {
+    get: () => Promise.resolve({ data: { payload: [] } }),
+  },
+}));
+
 import methodsMixin from '../../../dashboard/mixins/automations/methodsMixin';
 import validationsMixin from '../../../dashboard/mixins/automations/validationsMixin';
 import {

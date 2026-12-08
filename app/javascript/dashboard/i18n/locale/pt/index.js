@@ -37,6 +37,7 @@ import inbox from './inbox.json';
 import general from './general.json';
 import datePicker from './datePicker.json';
 import aiAttendant from '../pt_BR/aiAttendant.json';
+import conversationMonitors from '../pt_BR/conversationMonitors.json';
 
 export default {
   ...advancedFilters,
@@ -78,4 +79,5 @@ export default {
   ...general,
   ...datePicker,
   ...aiAttendant,
+  ...conversationMonitors,
 };

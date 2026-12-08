@@ -248,3 +248,14 @@ messages:
       - "does_not_contain"
 
 ### ----- End of Message Filters ----- ###
+
+### ----- Event payload filters (not SQL columns) ----- ###
+events:
+  monitor_id:
+    attribute_type: "event"
+    data_type: "number"
+    filter_operators:
+      - "equal_to"
+      - "not_equal_to"
+
+### ----- End of Event Filters ----- ###

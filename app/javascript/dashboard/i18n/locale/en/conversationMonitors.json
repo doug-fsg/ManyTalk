@@ -1,0 +1,196 @@
+{
+  "CONVERSATION_MONITORS": {
+    "HEADER": "Monitors",
+    "DESCRIPTION": "Native AI classifies new customer messages against each monitor’s condition.",
+    "NAME": "Name",
+    "NAME_PLACEHOLDER": "Delivery delay complaint",
+    "CONDITION": "Which conversations should this monitor find?",
+    "CONDITION_PLACEHOLDER": "The customer complains about a delivery delay",
+    "CREATE": "Create monitor",
+    "CREATE_HELP": "Describe the theme in plain language. The monitor will follow new messages automatically.",
+    "CREATE_FORM_HELP": "Review the name and condition before creating.",
+    "CONDITION_HINT": "Be specific — this guides AI when classifying conversations.",
+    "CANCEL": "Cancel",
+    "LOADING": "Loading...",
+    "EMPTY_TITLE": "No monitors yet",
+    "EMPTY": "Create a monitor to follow conversation themes with native AI.",
+    "CREATE_MODAL": {
+      "CHOOSE_DESC": "Start from scratch or use a ready-made template.",
+      "BLANK_TITLE": "Create from scratch",
+      "BLANK_DESC": "Set the name and condition manually.",
+      "TEMPLATES_TITLE": "Start with a template",
+      "TEMPLATES_DESC": "Use a ready-made scenario and adjust if needed.",
+      "BACK": "Back"
+    },
+    "ACTIVE": "Active",
+    "PAUSED": "Paused",
+    "PAUSE": "Pause",
+    "RESUME": "Resume",
+    "DELETE": "Delete",
+    "DUPLICATE": "Duplicate",
+    "BACK": "Monitors",
+    "MATCHING_CONVERSATIONS": "Matching conversations",
+    "MATCHED_COUNT": "{count} matching conversations",
+    "LAST_DAYS": "Last {count} days",
+    "NO_MATCHES": "No conversations here yet. New messages appear automatically; for older ones, use Analyze history at the top.",
+    "SHOW": {
+      "LIVE_HELP": "While the monitor is active, each new customer message is analyzed by native AI.",
+      "CHART_HELP": "Each bar counts matching conversations by when they were created. Click a bar to open the list.",
+      "RESULTS_TITLE": "Matching conversations",
+      "RESULTS_HELP": "Open a conversation in the inbox. The score shows how well it matches the condition."
+    },
+    "SCORE": "{score}%",
+    "LOAD_ERROR": "Could not load monitors.",
+    "SAVE_ERROR": "Could not save the monitor.",
+    "CREATE_SUCCESS": "Monitor created.",
+    "DELETE_SUCCESS": "Monitor deleted.",
+    "DELETE_CONFIRM": {
+      "TITLE": "Delete monitor",
+      "MESSAGE": "Are you sure you want to delete",
+      "YES": "Yes, delete",
+      "NO": "No, keep it"
+    },
+    "LIMIT_ERROR": "Limit of 20 monitors per account.",
+    "USAGE_LIMIT": "You are using {count} of {max} monitors. Pause or delete one to create another.",
+    "CHOOSE_ICON": "Choose icon or color",
+    "EDIT": "Edit monitor",
+    "RETRY": "Try again",
+    "PREVIEW": "Preview matches",
+    "PREVIEW_FAILED": "Could not run preview.",
+    "PREVIEW_COOLDOWN": "You can preview again in {count}s.",
+    "PREVIEW_HELP": "Sample of {count} conversations (checked {sampled}, skipped {excluded} without text).",
+    "PAUSED_HELP": "Paused. Historical results stay visible; new conversations are not checked until you resume.",
+    "RESULTS_UPDATED": "Results were updated. Refreshing chart.",
+    "SECTIONS": {
+      "YOUR_MONITORS": "Your monitors",
+      "TEMPLATES": "Templates"
+    },
+    "STATES": {
+      "RUNNING": "Live",
+      "PAUSED": "Paused",
+      "CHECKING": "Checking conversations…",
+      "SCANNING": "Analyzing past conversations…",
+      "LIVE": "Live"
+    },
+    "LIST": {
+      "CONVERSATIONS_COUNT": "{count} conversations",
+      "FETCH_FAILED": "Could not load monitors."
+    },
+    "CHART": {
+      "RANGE": "Range",
+      "GROUP": "Group by",
+      "RANGE_7": "Last 7 days",
+      "RANGE_15": "Last 15 days",
+      "RANGE_30": "Last 30 days",
+      "INTERVAL_HOUR": "1 hour",
+      "INTERVAL_6H": "6 hours",
+      "INTERVAL_DAY": "1 day"
+    },
+    "DRILLDOWN": {
+      "COUNT": "{count} conversations in this period",
+      "ERROR": "Could not load conversations.",
+      "EMPTY": "No conversations in this period.",
+      "LOAD_MORE": "Load more"
+    },
+    "TEMPLATES": {
+      "TITLE": "Start with a template",
+      "USE": "Use template",
+      "EDIT_HINT": "Template “{name}”. Adjust before creating.",
+      "BROWSE": "Or pick another template below.",
+      "LOST_OPPORTUNITIES": {
+        "NAME": "Lost opportunities",
+        "AUDIENCE": "For sales teams",
+        "SUMMARY": "Find conversations where the customer dropped off or chose a competitor.",
+        "CONDITION": "The customer dropped the purchase, said they closed with a competitor, refused the proposal, or abandoned the negotiation. Exclude generic pricing questions with no sign of drop-off."
+      },
+      "COMPETITOR_MENTIONS": {
+        "NAME": "Competitor mentions",
+        "AUDIENCE": "For founders and sales teams",
+        "SUMMARY": "Find conversations worth following up on.",
+        "CONDITION": "A customer compares us with a competing product, says they are evaluating one, or mentions they may switch. Exclude customers who moved to us from a competitor and are asking how to import their data."
+      },
+      "CANCELLATION_INTENT": {
+        "NAME": "Cancellation intent",
+        "AUDIENCE": "For account managers",
+        "SUMMARY": "Find customers who may need a conversation before they leave.",
+        "CONDITION": "A customer says they intend to cancel, will not renew, or plan to stop using the product. Exclude requests to reduce seats or downgrade, and cancellations the customer takes back in the same conversation."
+      },
+      "REFUND_REQUESTS": {
+        "NAME": "Refund requests",
+        "AUDIENCE": "For finance teams",
+        "SUMMARY": "Bring a consistent definition to your weekly refund request count.",
+        "CONDITION": "A customer asks for money back on a payment they already made, including duplicate charges. Exclude questions about the refund policy and requests for a discount."
+      },
+      "LOGIN_PROBLEMS": {
+        "NAME": "Login problems",
+        "AUDIENCE": "For support teams",
+        "SUMMARY": "See when login complaints start increasing.",
+        "CONDITION": "A customer says they cannot sign in to their account, including failed password resets and verification codes that never arrive. Exclude questions about changing a password while already signed in."
+      },
+      "MISSING_ORDER_UPDATES": {
+        "NAME": "Missing order updates",
+        "AUDIENCE": "For operations teams",
+        "SUMMARY": "Track recurring delivery communication problems.",
+        "CONDITION": "A customer says an order confirmation, shipping update, or delivery notice did not arrive. Exclude customers asking where a parcel is when they did receive the tracking email."
+      },
+      "FEATURE_REQUESTS": {
+        "NAME": "Feature requests",
+        "AUDIENCE": "For product teams",
+        "SUMMARY": "Keep a running count of conversations about unmet needs.",
+        "CONDITION": "A customer asks for a capability the product does not currently offer. Exclude questions about how to use a feature that already exists."
+      },
+      "ESCALATION_REQUESTS": {
+        "NAME": "Escalation requests",
+        "AUDIENCE": "For support leads",
+        "SUMMARY": "Surface requests that need prompt attention.",
+        "CONDITION": "A customer explicitly asks for a human agent, manager, or specialist. Exclude customers only asking whether someone is available."
+      },
+      "PAYMENT_FAILURES": {
+        "NAME": "Payment failures",
+        "AUDIENCE": "For finance and support",
+        "SUMMARY": "Track failed charges and declined cards.",
+        "CONDITION": "A customer reports a payment failure, declined card, or charge that did not go through. Exclude general pricing questions."
+      },
+      "PRODUCT_ERRORS": {
+        "NAME": "Product errors",
+        "AUDIENCE": "For product and engineering",
+        "SUMMARY": "Spot bugs and broken flows customers report.",
+        "CONDITION": "A customer reports an error message, broken feature, or something that used to work and stopped. Exclude feature requests for new capability."
+      },
+      "ISSUE_STILL_UNRESOLVED": {
+        "NAME": "Issue still unresolved",
+        "AUDIENCE": "For support leads",
+        "SUMMARY": "Find customers saying the problem is not fixed.",
+        "CONDITION": "A customer says the issue is still happening, the fix did not work, or they are following up on an open problem. Exclude first-time reports with no prior context in the thread."
+      }
+    },
+    "SCAN": {
+      "TITLE": "Analyze past conversations",
+      "OPEN": "Analyze history",
+      "MODAL_HELP": "Analyze past conversations with the same native AI. Set period, status, and limit; estimate credits before running.",
+      "HELP": "Analyzes existing conversations. Uses native AI credits.",
+      "SINCE": "From",
+      "UNTIL": "Until",
+      "STATUS": "Conversation status",
+      "STATUS_RESOLVED": "Resolved",
+      "STATUS_OPEN": "Open",
+      "STATUS_PENDING": "Pending",
+      "STATUS_SNOOZED": "Snoozed",
+      "LIMIT": "Maximum conversations",
+      "ESTIMATE": "Estimate credits",
+      "RUN": "Start analysis",
+      "ESTIMATE_RESULT": "{count} eligible conversations. Estimate: {credits} credits. Remaining quota: {remaining}.",
+      "UNLIMITED": "unlimited",
+      "ESTIMATE_ERROR": "Could not estimate the analysis.",
+      "START_ERROR": "Could not start the analysis.",
+      "STARTED": "Analysis started.",
+      "PROGRESS": "Status: {status}. Processed {processed}. Matched {matched}. Credits used {credits}.",
+      "STATES": {
+        "QUEUED": "queued",
+        "RUNNING": "running",
+        "COMPLETED": "completed",
+        "FAILED": "failed"
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@ class AutomationRules::ConditionValidationService
     @conversation_filters = @filters['conversations']
     @contact_filters = @filters['contacts']
     @message_filters = @filters['messages']
+    @event_filters = @filters['events'] || {}
   end
 
   def perform
@@ -29,9 +30,10 @@ class AutomationRules::ConditionValidationService
     conversation_filter = @conversation_filters[key]
     contact_filter = @contact_filters[key]
     message_filter = @message_filters[key]
+    event_filter = @event_filters[key]
 
-    if conversation_filter || contact_filter || message_filter
-      operation_valid?(condition, conversation_filter || contact_filter || message_filter)
+    if conversation_filter || contact_filter || message_filter || event_filter
+      operation_valid?(condition, conversation_filter || contact_filter || message_filter || event_filter)
     else
       custom_attribute_present?(key, condition['custom_attribute_type'])
     end

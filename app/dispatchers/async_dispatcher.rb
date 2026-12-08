@@ -22,6 +22,7 @@ class AsyncDispatcher < BaseDispatcher
       ReportingEventListener.instance,
       WebhookListener.instance,
       AiAttendantListener.instance,
+      ConversationMonitorListener.instance,
       KanbanOwnershipListener.instance
     ]
   end
