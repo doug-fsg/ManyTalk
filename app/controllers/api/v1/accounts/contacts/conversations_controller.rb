@@ -1,6 +1,6 @@
 class Api::V1::Accounts::Contacts::ConversationsController < Api::V1::Accounts::Contacts::BaseController
   def index
-    @conversations = conversations_for_contact
+    @conversations = Conversations::MessageSummaryLoader.new(conversations_for_contact).perform
   end
 
   private

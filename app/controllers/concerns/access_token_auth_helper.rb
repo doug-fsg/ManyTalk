@@ -20,6 +20,13 @@ module AccessTokenAuthHelper
       request.headers['HTTP_API_ACCESS_TOKEN'].presence
   end
 
+  def devise_token_auth_bearer?(token)
+    decoded = Base64.strict_decode64(token)
+    decoded.include?('access-token') && decoded.include?('uid')
+  rescue ArgumentError
+    false
+  end
+
   def bearer_token_from_authorization_header
     authorization = request.headers['Authorization'].presence || request.headers['HTTP_AUTHORIZATION'].presence
     return if authorization.blank?

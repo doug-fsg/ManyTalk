@@ -4,6 +4,17 @@ RSpec.describe 'API Base', type: :request do
   let!(:account) { create(:account) }
   let!(:user) { create(:user, account: account) }
 
+  describe 'request with devise token auth headers' do
+    it 'authenticates the session instead of treating the bearer payload as an API token' do
+      get '/api/v1/profile',
+          headers: user.create_new_auth_token,
+          as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['id']).to eq(user.id)
+    end
+  end
+
   describe 'request with api_access_token for user' do
     context 'when it is an invalid api_access_token' do
       it 'returns unauthorized' do

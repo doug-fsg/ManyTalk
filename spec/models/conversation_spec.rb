@@ -572,6 +572,7 @@ RSpec.describe Conversation do
         capitao_enabled: true,
         capitao_agent: nil,
         unread_count: 0,
+        last_incoming_message_at: nil,
         workflow: { active: false }
       }
     end
@@ -706,7 +707,8 @@ RSpec.describe Conversation do
             created_at: 48.hours.ago
           )
 
-          expect(conversation.can_reply?).to be true
+          # Reload so a previously loaded empty latest_incoming_message does not hide the new message.
+          expect(conversation.reload.can_reply?).to be true
         end
 
         it 'return false without HUMAN_AGENT if it is outside of 24 hour window' do
@@ -721,7 +723,7 @@ RSpec.describe Conversation do
             created_at: 48.hours.ago
           )
 
-          expect(conversation.can_reply?).to be false
+          expect(conversation.reload.can_reply?).to be false
         end
       end
     end

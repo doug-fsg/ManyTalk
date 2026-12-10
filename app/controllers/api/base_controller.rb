@@ -8,7 +8,13 @@ class Api::BaseController < ApplicationController
   private
 
   def authenticate_by_access_token?
-    extract_access_token.present?
+    token = extract_access_token
+    return false if token.blank?
+    # DeviseTokenAuth also sends Authorization: Bearer <base64 of its own headers>.
+    # That is not an API access token; the session headers must authenticate the request.
+    return false if devise_token_auth_bearer?(token) && api_access_token_from_headers.blank?
+
+    true
   end
 
   def check_authorization(model = nil)

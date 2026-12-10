@@ -23,8 +23,9 @@ class Conversations::FilterService < FilterService
   end
 
   def base_relation
+    # :messages is not preloaded. Conversations::MessageSummaryLoader loads the messages the list payload shows.
     @account.conversations.includes(
-      :taggings, :inbox, { assignee: { avatar_attachment: [:blob] } }, { contact: { avatar_attachment: [:blob] } }, :team, :messages, :contact_inbox
+      :taggings, :inbox, { assignee: { avatar_attachment: [:blob] } }, { contact: { avatar_attachment: [:blob] } }, :team, :contact_inbox
     )
   end
 

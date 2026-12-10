@@ -71,6 +71,9 @@ class Conversation < ApplicationRecord
   validates :uuid, uniqueness: true
   validate :validate_referer_url
 
+  # unread_incoming_messages loads at most this many rows; the list payload counts that array.
+  UNREAD_INCOMING_MESSAGES_LIMIT = 10
+
   enum status: { open: 0, resolved: 1, pending: 2, snoozed: 3 }
   enum priority: { low: 0, medium: 1, high: 2, urgent: 3 }
 
@@ -198,7 +201,14 @@ class Conversation < ApplicationRecord
   end
 
   def unread_incoming_messages
-    unread_messages.where(account_id: account_id).incoming.last(10)
+    unread_messages.where(account_id: account_id).incoming.last(UNREAD_INCOMING_MESSAGES_LIMIT)
+  end
+
+  # Conversation lists assign this for the whole page through Conversations::MessageSummaryLoader.
+  attr_writer :message_summary
+
+  def message_summary
+    @message_summary || Conversations::MessageSummary.new(self)
   end
 
   def cached_label_list_array
