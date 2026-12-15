@@ -21,8 +21,11 @@ module PlatformAi
     end
 
     def complete(messages:, tools: nil, model: nil)
+      resolved = resolve_model(model)
+      PlatformAi::Billing::UnitCostTable.price_for!(resolved) if PlatformAi::Billing::Rollout.enforce?
+
       payload = {
-        model: resolve_model(model),
+        model: resolved,
         messages: messages
       }
       payload[:tools] = tools if tools.present?
@@ -65,11 +68,15 @@ module PlatformAi
       body = response.parsed_response
       body = JSON.parse(response.body) unless body.is_a?(Hash)
       message = body.dig('choices', 0, 'message') || {}
+      usage = body['usage'] || {}
 
       {
         content: message['content'],
         tool_calls: message['tool_calls'],
-        total_tokens: body.dig('usage', 'total_tokens')
+        total_tokens: usage['total_tokens'],
+        prompt_tokens: usage['prompt_tokens'].to_i,
+        completion_tokens: usage['completion_tokens'].to_i,
+        model: body['model']
       }
     end
   end

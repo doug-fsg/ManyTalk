@@ -202,5 +202,38 @@ describe Enterprise::Billing::HandleStripeEventService do
       expect(account).not_to be_feature_enabled('channel_email')
       expect(account).not_to be_feature_enabled('help_center')
     end
+
+    it 'resets AI usage and applies the Stripe pack when a renewal invoice is paid' do
+      account.update!(ai_credit_limit: 100, ai_credits_used: 40)
+      price = double(id: 'price_ai')
+      invoice = double(
+        billing_reason: 'subscription_cycle',
+        customer: 'cus_123',
+        lines: double(data: [double(price: price)])
+      )
+      allow(data).to receive(:object).and_return(invoice)
+      allow(event).to receive(:type).and_return('invoice.paid')
+
+      with_modified_env(
+        'PLATFORM_AI_STRIPE_PACKS' => '{"price_ai":{"credits":"10000","price_brl":"250"}}'
+      ) do
+        stripe_event_service.new.perform(event: event)
+      end
+
+      expect(account.reload.ai_credits_used).to eq(0)
+      expect(account.ai_credit_limit).to eq(10_000)
+    end
+
+    it 'zeros AI usage without changing the limit when the Stripe price is unknown' do
+      account.update!(ai_credit_limit: 100, ai_credits_used: 40)
+      invoice = double(billing_reason: 'subscription_cycle', customer: 'cus_123', lines: double(data: []))
+      allow(data).to receive(:object).and_return(invoice)
+      allow(event).to receive(:type).and_return('invoice.paid')
+
+      stripe_event_service.new.perform(event: event)
+
+      expect(account.reload.ai_credits_used).to eq(0)
+      expect(account.ai_credit_limit).to eq(100)
+    end
   end
 end

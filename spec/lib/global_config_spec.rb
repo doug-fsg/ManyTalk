@@ -23,6 +23,16 @@ describe GlobalConfig do
         described_class.get('test')
       end
 
+      it 'deletes cached keys with scan_each instead of keys' do
+        conn = instance_double(Redis)
+        allow($alfred).to receive(:with).and_yield(conn)
+        allow(conn).to receive(:scan_each).with(match: 'V1:GLOBAL_CONFIG:*', count: 1000).and_yield('V1:GLOBAL_CONFIG:TEST')
+        expect(conn).not_to receive(:keys)
+        expect(conn).to receive(:del).with('V1:GLOBAL_CONFIG:TEST')
+
+        described_class.clear_cache
+      end
+
       it 'clears cache and fetch from DB next time, when clear_cache is called' do
         # this loads from DB and is cached
         described_class.get('test')

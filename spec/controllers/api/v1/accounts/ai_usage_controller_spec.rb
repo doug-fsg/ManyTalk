@@ -53,6 +53,26 @@ RSpec.describe 'Account AI usage API', type: :request do
         expect(json_body).to include('conversations', 'monitors', 'other')
         expect(secret_keys_in(json_body)).to be_empty
       end
+
+      it 'reuses the payload until the quota is renewed' do
+        original_cache = Rails.cache
+        Rails.cache = ActiveSupport::Cache::MemoryStore.new
+        headers = auth_headers_for(administrator)
+        path = "/api/v1/accounts/#{account.id}/ai_usage"
+
+        get path, headers: headers, as: :json
+        account.update!(ai_credits_used: 1)
+        get path, headers: headers, as: :json
+
+        expect(json_body['used']).to eq(100)
+
+        PlatformAi::Billing::Renewal.reset_usage!(account)
+        get path, headers: headers, as: :json
+
+        expect(json_body['used']).to eq(0)
+      ensure
+        Rails.cache = original_cache
+      end
     end
   end
 end

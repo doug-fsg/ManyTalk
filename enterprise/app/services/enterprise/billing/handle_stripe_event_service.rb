@@ -5,6 +5,7 @@ class Enterprise::Billing::HandleStripeEventService
     case event.type
     when 'customer.subscription.updated' then sync_subscription
     when 'customer.subscription.deleted' then mark_subscription_canceled
+    when 'invoice.paid' then renew_ai_credits
     else
       Rails.logger.debug { "Unhandled event type: #{event.type}" }
     end
@@ -42,6 +43,36 @@ class Enterprise::Billing::HandleStripeEventService
       subscription_status: status,
       subscription_ends_on: period_end.present? ? Time.zone.at(period_end) : nil
     )
+  end
+
+  def renew_ai_credits
+    invoice = @event.data.object
+    return unless invoice.respond_to?(:billing_reason) && invoice.billing_reason == 'subscription_cycle'
+
+    customer = invoice.respond_to?(:customer) ? invoice.customer : nil
+    customer_id = customer.respond_to?(:id) ? customer.id : customer
+    return if customer_id.blank?
+
+    paid_account = Account.find_by("custom_attributes->>'stripe_customer_id' = ?", customer_id)
+    return if paid_account.blank?
+
+    price_id = invoice_price_id(invoice)
+    pack = PlatformAi::Billing::StripePackCatalog.for_price(price_id)
+    if pack
+      PlatformAi::Billing::Renewal.apply_pack!(paid_account, credits: pack[:credits])
+    else
+      PlatformAi::Billing::Renewal.reset_usage!(paid_account)
+    end
+  end
+
+  def invoice_price_id(invoice)
+    lines = invoice.respond_to?(:lines) ? invoice.lines : nil
+    data = lines.respond_to?(:data) ? lines.data : nil
+    price = Array(data).first&.price
+    return if price.blank?
+    return price if price.is_a?(String)
+
+    price.respond_to?(:id) ? price.id : nil
   end
 
   def mark_subscription_canceled

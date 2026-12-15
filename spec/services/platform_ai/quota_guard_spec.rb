@@ -5,7 +5,8 @@ require 'rails_helper'
 RSpec.describe PlatformAi::QuotaGuard do
   describe '.allow?' do
     it 'returns true when the account has no credit limit' do
-      account = create(:account, ai_credit_limit: nil, ai_credits_used: 999)
+      account = create(:account, ai_credits_used: 999)
+      account.update_column(:ai_credit_limit, nil)
 
       expect(described_class.allow?(account: account)).to be(true)
     end
@@ -52,6 +53,51 @@ RSpec.describe PlatformAi::QuotaGuard do
       described_class.charge!(account: account, credits: 1)
 
       expect(config.reload).to have_attributes(active: false, pause_reason: 'no_credits')
+    end
+
+    it 'does not sync the enforcer when the charge stays under the limit' do
+      account = create(:account, ai_credit_limit: 100, ai_credits_used: 10)
+      config = create(:ai_attendant_config, account: account, active: true)
+
+      expect(PlatformAi::QuotaEnforcer).not_to receive(:sync!)
+
+      described_class.charge!(account: account, credits: 1)
+
+      expect(account.reload.ai_credits_used).to eq(11)
+      expect(config.reload).to have_attributes(active: true, pause_reason: nil)
+    end
+
+    it 'syncs the enforcer when the charge crosses the limit' do
+      account = create(:account, ai_credit_limit: 100, ai_credits_used: 99)
+
+      expect(PlatformAi::QuotaEnforcer).to receive(:sync!).once
+
+      described_class.charge!(account: account, credits: 1)
+    end
+
+    it 'does not sync again when the account is already at the limit' do
+      account = create(:account, ai_credit_limit: 100, ai_credits_used: 100)
+
+      expect(PlatformAi::QuotaEnforcer).not_to receive(:sync!)
+
+      described_class.charge!(account: account, credits: 1)
+    end
+
+    it 'does not sync when the account has no credit limit' do
+      account = create(:account, ai_credits_used: 0)
+      account.update_column(:ai_credit_limit, nil)
+
+      expect(PlatformAi::QuotaEnforcer).not_to receive(:sync!)
+
+      described_class.charge!(account: account, credits: 1)
+    end
+
+    it 'syncs when force is true even under the limit' do
+      account = create(:account, ai_credit_limit: 100, ai_credits_used: 1)
+
+      expect(PlatformAi::QuotaEnforcer).to receive(:sync!).once
+
+      described_class.charge!(account: account, credits: 1, force: true)
     end
 
     it 'records a credit event when a source is provided' do

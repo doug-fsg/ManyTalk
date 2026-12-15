@@ -15,10 +15,24 @@ module Workflows
 
       result = PlatformAi::ChatClient.complete(messages: messages)
       tokens = result[:total_tokens].to_i
-      credits = tokens.to_d / TOKENS_PER_CREDIT
-      PlatformAi::QuotaGuard.charge!(account: account, credits: credits, source: source, tokens: tokens)
+      credits = PlatformAi::Billing::UsageCharge.charge!(
+        account: account,
+        source: source,
+        tokens: tokens,
+        model: result[:model],
+        prompt_tokens: result[:prompt_tokens],
+        completion_tokens: result[:completion_tokens]
+      )[:credits]
 
       { content: result[:content], total_tokens: tokens, credits_charged: credits }
+    rescue PlatformAi::Billing::UnknownModelError => e
+      PlatformAi::Billing::SentryReporter.report_enforce_block!(
+        e,
+        account: account,
+        source: source,
+        model: PlatformAi::Billing::Config.model
+      )
+      raise
     rescue PlatformAi::ChatClient::RequestError => e
       { error: :llm_error, detail: e.message }
     end

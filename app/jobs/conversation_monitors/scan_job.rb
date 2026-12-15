@@ -2,6 +2,7 @@
 
 class ConversationMonitors::ScanJob < ApplicationJob
   queue_as :low
+  QUOTA_RECHECK_EVERY = 10
 
   def perform(scan_id)
     scan = ConversationMonitorScan.find_by(id: scan_id)
@@ -27,9 +28,14 @@ class ConversationMonitors::ScanJob < ApplicationJob
     processed = 0
     matched = 0
     charged = 0.to_d
+    quota_stale = true
 
-    ids.each do |conversation_id|
-      break unless PlatformAi::QuotaGuard.allow?(account: account.reload)
+    ids.each_with_index do |conversation_id, index|
+      if quota_stale || (index % QUOTA_RECHECK_EVERY).zero?
+        break unless quota_allows?(account)
+
+        quota_stale = false
+      end
 
       conversation = Conversation.find_by(id: conversation_id, account_id: account.id)
       next if conversation.blank?
@@ -44,7 +50,9 @@ class ConversationMonitors::ScanJob < ApplicationJob
       break fail_scan(scan, result[:error].to_s, processed: processed, matched: matched, charged: charged) if result[:error]
 
       processed += 1
-      charged += result[:credits_charged].to_d
+      credits_now = result[:credits_charged].to_d
+      charged += credits_now
+      quota_stale = true if credits_now.positive?
       matched += 1 if result[:matched_ids].present?
     end
 
@@ -60,6 +68,11 @@ class ConversationMonitors::ScanJob < ApplicationJob
   end
 
   private
+
+  def quota_allows?(account)
+    account.reload
+    PlatformAi::QuotaGuard.allow?(account: account)
+  end
 
   def fail_scan(scan, message, processed: nil, matched: nil, charged: nil)
     attrs = { status: 'failed', error_message: message.to_s.truncate(255) }

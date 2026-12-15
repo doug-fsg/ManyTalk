@@ -104,6 +104,7 @@ class Account < ApplicationRecord
   end
 
   before_validation :validate_limit_keys
+  before_validation :assign_default_ai_credit_limit, on: :create
   after_create_commit :notify_creation
   after_destroy :remove_account_sequences
 
@@ -164,6 +165,12 @@ class Account < ApplicationRecord
 
   def validate_limit_keys
     # method overridden in enterprise module
+  end
+
+  def assign_default_ai_credit_limit
+    return if ai_credit_limit.present?
+
+    self.ai_credit_limit = PlatformAi::Billing::Renewal.default_credits
   end
 
   def remove_account_sequences

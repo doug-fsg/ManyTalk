@@ -21,7 +21,8 @@ RSpec.describe PlatformAi::ChatClient do
           }
         }
       ],
-      'usage' => { 'total_tokens' => 42 }
+      'model' => 'gpt-4.1-nano',
+      'usage' => { 'total_tokens' => 42, 'prompt_tokens' => 30, 'completion_tokens' => 12 }
     }.to_json
   end
 
@@ -34,7 +35,10 @@ RSpec.describe PlatformAi::ChatClient do
   end
 
   around do |example|
+    PlatformAi::Billing::Config.reset!
     with_modified_env('OPENAI_API_KEY' => 'sk-test-platform', 'PLATFORM_AI_MODEL' => nil) { example.run }
+  ensure
+    PlatformAi::Billing::Config.reset!
   end
 
   describe '.complete' do
@@ -84,6 +88,26 @@ RSpec.describe PlatformAi::ChatClient do
         ]
       )
       expect(result[:total_tokens]).to eq(42)
+      expect(result[:prompt_tokens]).to eq(30)
+      expect(result[:completion_tokens]).to eq(12)
+      expect(result[:model]).to eq('gpt-4.1-nano')
+    end
+
+    it 'does not call OpenAI when enforce is on and the model has no price' do
+      PlatformAi::Billing::Config.reset!
+      with_modified_env(
+        'OPENAI_API_KEY' => 'sk-test-platform',
+        'PLATFORM_AI_BILLING_V2_ENFORCE' => 'true',
+        'PLATFORM_AI_MODEL' => 'gpt-4.1-nano',
+        'PLATFORM_AI_INPUT_USD_PER_M' => nil,
+        'PLATFORM_AI_OUTPUT_USD_PER_M' => nil
+      ) do
+        PlatformAi::Billing::Config.reset!
+        expect { described_class.complete(messages: messages) }
+          .to raise_error(PlatformAi::Billing::UnknownModelError)
+      end
+
+      expect(a_request(:post, api_url)).not_to have_been_made
     end
 
     it 'raises RequestError on non-2xx OpenAI responses' do

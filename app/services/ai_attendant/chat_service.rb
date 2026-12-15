@@ -64,6 +64,9 @@ class AiAttendant::ChatService
 
     messages = build_messages
     tokens = 0
+    prompt_tokens = 0
+    completion_tokens = 0
+    model_name = nil
     handed_off = false
 
     MAX_ITERATIONS.times do
@@ -71,6 +74,9 @@ class AiAttendant::ChatService
       return empty_result(handoff: handed_off, tokens: tokens) if response.nil?
 
       tokens += response[:total_tokens].to_i
+      prompt_tokens += response[:prompt_tokens].to_i
+      completion_tokens += response[:completion_tokens].to_i
+      model_name = response[:model].presence || model_name
       tool_calls = Array(response[:tool_calls])
 
       if tool_calls.any?
@@ -82,8 +88,12 @@ class AiAttendant::ChatService
           refresh_system_prompt!(messages) if behavior_step_tool?(tool_call)
         end
         if handed_off
-          credits = sandbox? ? 0 : credits_from(tokens)
-          PlatformAi::QuotaGuard.charge!(account: account, credits: credits, source: 'attendant', tokens: tokens) unless sandbox?
+          credits = charge_usage!(
+            tokens: tokens,
+            prompt_tokens: prompt_tokens,
+            completion_tokens: completion_tokens,
+            model: model_name
+          )
           return result(text: nil, handoff: true, tokens: tokens, credits_charged: credits)
         end
         next
@@ -92,8 +102,12 @@ class AiAttendant::ChatService
       text = response[:content].presence
       return empty_result(handoff: handed_off, tokens: tokens) if text.blank?
 
-      credits = sandbox? ? 0 : credits_from(tokens)
-      PlatformAi::QuotaGuard.charge!(account: account, credits: credits, source: 'attendant', tokens: tokens) unless sandbox?
+      credits = charge_usage!(
+        tokens: tokens,
+        prompt_tokens: prompt_tokens,
+        completion_tokens: completion_tokens,
+        model: model_name
+      )
       return result(text: text, handoff: handed_off, tokens: tokens, credits_charged: credits)
     end
 
@@ -125,6 +139,14 @@ class AiAttendant::ChatService
 
   def complete(messages)
     PlatformAi::ChatClient.complete(messages: messages, tools: tools_for_request)
+  rescue PlatformAi::Billing::UnknownModelError => e
+    PlatformAi::Billing::SentryReporter.report_enforce_block!(
+      e,
+      account: account,
+      source: 'attendant',
+      model: PlatformAi::Billing::Config.model
+    )
+    raise
   rescue PlatformAi::ChatClient::RequestError, StandardError
     nil
   end
@@ -245,8 +267,18 @@ class AiAttendant::ChatService
     ).perform.to_json
   end
 
-  def credits_from(tokens)
-    tokens.to_d / TOKENS_PER_CREDIT
+  def charge_usage!(tokens:, prompt_tokens:, completion_tokens:, model:)
+    return 0 if sandbox?
+
+    PlatformAi::Billing::UsageCharge.charge!(
+      account: account,
+      source: 'attendant',
+      tokens: tokens,
+      model: model,
+      prompt_tokens: prompt_tokens,
+      completion_tokens: completion_tokens,
+      sandbox: false
+    )[:credits]
   end
 
   def empty_result(handoff: false, tokens: 0)

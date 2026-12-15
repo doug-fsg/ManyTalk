@@ -5,6 +5,10 @@
 
 require 'active_support/core_ext/integer/time'
 
+# Produção liga a cobrança nova quando a flag está ausente.
+# A suíte mantém o débito antigo, salvo o exemplo que liga o enforce.
+ENV['PLATFORM_AI_BILLING_V2_ENFORCE'] ||= 'false'
+
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 

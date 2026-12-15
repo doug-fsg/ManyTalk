@@ -21,9 +21,11 @@ class GlobalConfig
     end
 
     def clear_cache
-      cached_keys = $alfred.with { |conn| conn.keys("#{VERSION}:#{KEY_PREFIX}:*") }
-      (cached_keys || []).each do |cached_key|
-        $alfred.with { |conn| conn.expire(cached_key, 0) }
+      pattern = "#{VERSION}:#{KEY_PREFIX}:*"
+      $alfred.with do |conn|
+        conn.scan_each(match: pattern, count: 1000) do |cached_key|
+          conn.del(cached_key)
+        end
       end
     end
 
