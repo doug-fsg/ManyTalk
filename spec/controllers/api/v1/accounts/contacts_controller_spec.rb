@@ -779,7 +779,7 @@ RSpec.describe 'Contacts API', type: :request do
         whatsapp_inbox = create(:inbox, account: account)
         whatsapp_inbox.update_column(:channel_type, 'Channel::Whatsapp')
         contact.update!(phone_number: '+5588999372356')
-        contact_inbox = create(:contact_inbox, contact: contact, inbox: whatsapp_inbox, source_id: 'old-source')
+        contact_inbox = create(:contact_inbox, contact: contact, inbox: whatsapp_inbox, source_id: '5511988887777')
         other_contact = create(:contact, account: account)
         create(:contact_inbox, contact: other_contact, inbox: whatsapp_inbox, source_id: '5588999372356')
 
@@ -789,7 +789,7 @@ RSpec.describe 'Contacts API', type: :request do
               as: :json
 
         expect(response).to have_http_status(:success)
-        expect(contact_inbox.reload.source_id).to eq('old-source')
+        expect(contact_inbox.reload.source_id).to eq('5511988887777')
       end
 
       it 'updates avatar' do
