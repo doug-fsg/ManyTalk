@@ -22,6 +22,18 @@ RSpec.describe Whatsapp::ApplyStatusUpdateJob do
     expect(message.reload.status).to eq('delivered')
   end
 
+  it 'maps played status to read' do
+    message = create(:message, conversation: conversation, message_type: :outgoing, source_id: 'wamid.played', status: :delivered)
+
+    described_class.perform_now(
+      source_id: 'wamid.played',
+      status_payload: { 'id' => 'wamid.played', 'status' => 'played' },
+      inbox_id: channel.inbox.id
+    )
+
+    expect(message.reload.status).to eq('read')
+  end
+
   it 'sets external_error on failed status' do
     message = create(:message, conversation: conversation, message_type: :outgoing, source_id: 'wamid.status2', status: :sent)
 

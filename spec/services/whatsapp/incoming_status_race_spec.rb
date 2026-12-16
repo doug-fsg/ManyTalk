@@ -51,4 +51,16 @@ RSpec.describe 'WhatsApp status webhook race' do
 
     expect(message.reload.status).to eq('read')
   end
+
+  it 'maps played webhook status to read without enqueueing a job' do
+    conversation = create(:conversation, inbox: inbox)
+    message = create(:message, conversation: conversation, message_type: :outgoing, source_id: 'wamid.played', status: :delivered)
+    params = cloud_status_params(status_id: 'wamid.played', status: 'played')
+
+    expect do
+      Whatsapp::IncomingMessageWhatsappCloudService.new(inbox: inbox, params: params).perform
+    end.not_to have_enqueued_job(Whatsapp::ApplyStatusUpdateJob)
+
+    expect(message.reload.status).to eq('read')
+  end
 end

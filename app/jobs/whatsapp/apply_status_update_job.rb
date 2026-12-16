@@ -31,7 +31,8 @@ class Whatsapp::ApplyStatusUpdateJob < ApplicationJob
         content_attributes: message.content_attributes.merge(deleted: true)
       )
     else
-      message.status = status[:status]
+      normalized = Whatsapp::DeliveryStatusNormalizer.normalize(status[:status])
+      message.status = normalized if normalized
     end
 
     if status[:status] == 'failed' && status[:errors].present?
