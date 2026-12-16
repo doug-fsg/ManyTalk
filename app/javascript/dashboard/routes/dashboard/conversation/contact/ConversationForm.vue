@@ -427,7 +427,12 @@ export default {
       return this.isAnEmailInbox || this.isAnWebWidgetInbox;
     },
     hasWhatsappTemplates() {
-      return !!this.selectedInbox.inbox?.message_templates;
+      const inbox = this.selectedInbox?.inbox;
+      if (!inbox?.id) return false;
+      if (inbox.message_templates) return true;
+
+      const storedInbox = this.$store.getters['inboxes/getInbox'](inbox.id);
+      return !!storedInbox?.message_templates;
     },
     hasAttachments() {
       return this.attachedFiles.length;

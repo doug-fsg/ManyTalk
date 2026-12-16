@@ -38,6 +38,21 @@ describe('#ContactsAPI', () => {
       );
     });
 
+    it('#show omits contact inboxes', () => {
+      contactAPI.show(1);
+      expect(axiosMock.get).toHaveBeenCalledWith(
+        '/api/v1/contacts/1?include_contact_inboxes=false'
+      );
+    });
+
+    it('#update omits contact inboxes', () => {
+      contactAPI.update(1, { name: 'Ada' });
+      expect(axiosMock.patch).toHaveBeenCalledWith(
+        '/api/v1/contacts/1?include_contact_inboxes=false',
+        { name: 'Ada' }
+      );
+    });
+
     it('#getConversations', () => {
       contactAPI.getConversations(1);
       expect(axiosMock.get).toHaveBeenCalledWith(

@@ -533,6 +533,49 @@ RSpec.describe 'Contacts API', type: :request do
         expect(response).to have_http_status(:success)
         expect(response.body).to include(contact.name)
       end
+
+      it 'omits contact_inboxes when include_contact_inboxes is false' do
+        inbox = create(:inbox, account: account)
+        create(:contact_inbox, contact: contact, inbox: inbox)
+
+        get "/api/v1/accounts/#{account.id}/contacts/#{contact.id}?include_contact_inboxes=false",
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['payload']).not_to have_key('contact_inboxes')
+      end
+
+      it 'embeds a slim inbox without message templates when contact inboxes are included' do
+        channel = create(:channel_whatsapp, account: account, sync_templates: false, validate_provider_config: false)
+        inbox = channel.inbox
+        create(:contact_inbox, contact: contact, inbox: inbox)
+
+        get "/api/v1/accounts/#{account.id}/contacts/#{contact.id}?include_contact_inboxes=true",
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        embedded_inbox = response.parsed_body.dig('payload', 'contact_inboxes', 0, 'inbox')
+        expect(embedded_inbox['id']).to eq(inbox.id)
+        expect(embedded_inbox['channel_type']).to eq('Channel::Whatsapp')
+        expect(embedded_inbox).not_to have_key('message_templates')
+        expect(embedded_inbox).not_to have_key('provider_config')
+      end
+
+      it 'omits contact_inboxes on update when include_contact_inboxes is false' do
+        inbox = create(:inbox, account: account)
+        create(:contact_inbox, contact: contact, inbox: inbox)
+
+        patch "/api/v1/accounts/#{account.id}/contacts/#{contact.id}?include_contact_inboxes=false",
+              headers: admin.create_new_auth_token,
+              params: { name: 'Updated name' },
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['payload']['name']).to eq('Updated name')
+        expect(response.parsed_body['payload']).not_to have_key('contact_inboxes')
+      end
     end
   end
 
@@ -571,6 +614,8 @@ RSpec.describe 'Contacts API', type: :request do
         expect(response).to have_http_status(:success)
         # only the inboxes which agent has access to are shown
         expect(response.parsed_body['payload'].pluck('inbox').pluck('id')).to eq([twilio_whatsapp_inbox.id])
+        expect(response.parsed_body['payload'].first['inbox']).not_to have_key('working_hours')
+        expect(response.parsed_body['payload'].first['inbox']['channel_type']).to eq('Channel::TwilioSms')
       end
     end
   end

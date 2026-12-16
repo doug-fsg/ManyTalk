@@ -14,8 +14,8 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
 
   before_action :check_authorization
   before_action :set_current_page, only: [:index, :active, :search, :filter]
+  before_action :set_include_contact_inboxes, only: [:index, :search, :filter, :show, :update]
   before_action :fetch_contact, only: [:show, :update, :destroy, :avatar, :contactable_inboxes, :destroy_custom_attributes]
-  before_action :set_include_contact_inboxes, only: [:index, :search, :filter]
 
   def index
     @contacts_count = resolved_contacts.count
@@ -324,10 +324,10 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
     scope = Current.account.contacts
     return scope if action_name == 'contactable_inboxes'
 
-    scope.includes(
-      contact_pipeline_positions: :assignee,
-      contact_inboxes: { inbox: inbox_preload_associations }
-    )
+    scope = scope.includes(contact_pipeline_positions: :assignee)
+    return scope unless @include_contact_inboxes
+
+    scope.includes(contact_inboxes: { inbox: [:channel, { avatar_attachment: [:blob] }] })
   end
 
   def inbox_preload_associations

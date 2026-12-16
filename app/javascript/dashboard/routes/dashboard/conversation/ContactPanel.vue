@@ -251,13 +251,10 @@ export default {
     },
   },
   watch: {
-    conversationId(newConversationId, prevConversationId) {
-      if (newConversationId && newConversationId !== prevConversationId) {
+    contactId(newContactId, prevContactId) {
+      if (newContactId && newContactId !== prevContactId) {
         this.getContactDetails();
       }
-    },
-    contactId() {
-      this.getContactDetails();
     },
   },
   mounted() {

@@ -42,6 +42,14 @@ class ContactAPI extends ApiClient {
     return axios.get(requestURL);
   }
 
+  show(id) {
+    return axios.get(`${this.url}/${id}?include_contact_inboxes=false`);
+  }
+
+  update(id, data) {
+    return axios.patch(`${this.url}/${id}?include_contact_inboxes=false`, data);
+  }
+
   getConversations(contactId) {
     return axios.get(`${this.url}/${contactId}/conversations`);
   }
@@ -102,10 +110,6 @@ class ContactAPI extends ApiClient {
     return axios.post(`${this.url}/export`, queryPayload, {
       responseType: 'blob',
     });
-  }
-
-  update(id, data) {
-    return axios.patch(`${this.url}/${id}`, data);
   }
 
   // Atualizar posição do contato no pipeline (apenas contact_pipeline_positions)
