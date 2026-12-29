@@ -40,6 +40,7 @@ import general from './general.json';
 import datePicker from './datePicker.json';
 import aiAttendant from './aiAttendant.json';
 import conversationMonitors from './conversationMonitors.json';
+import appointment from './appointment.json';
 
 export default {
   ...activities,
@@ -84,4 +85,5 @@ export default {
   ...datePicker,
   ...aiAttendant,
   ...conversationMonitors,
+  ...appointment,
 };

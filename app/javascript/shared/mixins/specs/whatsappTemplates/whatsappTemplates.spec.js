@@ -177,6 +177,29 @@ describe('#WhatsAppTemplates', () => {
     expect(wrapper.vm.isFormInvalid).toBe(false);
   });
 
+  it('marks campaign payload incomplete when media url is missing', async () => {
+    const wrapper = shallowMount(TemplateParser, {
+      ...config,
+      propsData: { template: templates[0], campaignMode: true },
+    });
+
+    expect(wrapper.vm.buildPayload().isComplete).toBe(false);
+
+    await wrapper.setData({
+      processedParams: {
+        body: { 1: 'abc', 2: 'xyz', 3: 'qwerty' },
+        header: {
+          media_url: 'https://cdn.example.com/boarding.pdf',
+          media_type: 'document',
+          media_name: 'boarding.pdf',
+        },
+      },
+    });
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.vm.buildPayload().isComplete).toBe(true);
+  });
+
   it('regenerates params when template changes', async () => {
     const wrapper = shallowMount(TemplateParser, {
       ...config,

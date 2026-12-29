@@ -203,6 +203,11 @@ export const WORKFLOW_NODE_PALETTE = [
     label: 'Ação',
   },
   {
+    group: 'Ação',
+    type: 'scheduling',
+    label: 'Reservar horário',
+  },
+  {
     group: 'Inteligencia Artificial',
     type: 'ai_outreach',
     label: 'Chamar cliente',
@@ -467,6 +472,14 @@ export const getWorkflowNodeDefaultData = type => {
     ai_outreach: { ...AI_OUTREACH_DEFAULTS },
     ai_conversation_analysis: { ...AI_ANALYSIS_DEFAULTS },
     ai_wait_for_intent: { ...AI_WAIT_FOR_INTENT_DEFAULTS },
+    scheduling: {
+      calendar_id: '',
+      calendar_name: '',
+      operations: ['book', 'list', 'cancel', 'reschedule'],
+      duration: 24,
+      unit: 'hours',
+      messages: {},
+    },
   };
   return defaults[type] || {};
 };

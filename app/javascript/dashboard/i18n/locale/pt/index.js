@@ -5,6 +5,7 @@ import attributesMgmt from './attributesMgmt.json';
 import auditLogs from './auditLogs.json';
 import automation from './automation.json';
 import workflow from '../pt_BR/workflow.json';
+import appointment from '../pt_BR/appointment.json';
 import accountForm from '../pt_BR/accountForm.json';
 import bulkActions from './bulkActions.json';
 import campaign from './campaign.json';
@@ -80,4 +81,5 @@ export default {
   ...datePicker,
   ...aiAttendant,
   ...conversationMonitors,
+  ...appointment,
 };

@@ -162,6 +162,12 @@ export const normalizeWorkflowGraph = graph => {
       if (edge.sourceHandle === 'replied') edge.sourceHandle = 'true';
       else if (edge.sourceHandle === 'timeout') edge.sourceHandle = 'false';
       else if (edge.sourceHandle === 'intent_detected') edge.sourceHandle = 'true';
+    } else if (srcType === 'scheduling') {
+      if (edge.sourceHandle === 'true' || edge.sourceHandle === 'replied') {
+        edge.sourceHandle = 'completed';
+      } else if (edge.sourceHandle === 'false') {
+        edge.sourceHandle = 'timeout';
+      }
     }
   });
 
@@ -181,6 +187,9 @@ export const normalizeWorkflowGraph = graph => {
         normalized.edges[edgeIndex].sourceHandle = i === 0 ? 'replied' : 'timeout';
       } else if (srcType === 'ai_wait_for_intent') {
         normalized.edges[edgeIndex].sourceHandle = i === 0 ? 'intent_detected' : 'timeout';
+      } else if (srcType === 'scheduling') {
+        const handles = ['completed', 'no_availability', 'timeout'];
+        normalized.edges[edgeIndex].sourceHandle = handles[i] || 'completed';
       } else {
         normalized.edges[edgeIndex].sourceHandle = i === 0 ? 'true' : 'false';
       }
@@ -282,6 +291,11 @@ export const logicFlowDataToGraph = (lfData, settings = {}) => {
     if (sourceHandle === 'Sem resposta') sourceHandle = 'timeout';
     if (sourceHandle === 'Então') sourceHandle = 'true';
     if (sourceHandle === 'Senão') sourceHandle = 'false';
+    if (sourceHandle === 'Concluído' || sourceHandle === 'Completed') sourceHandle = 'completed';
+    if (sourceHandle === 'Tempo esgotado' || sourceHandle === 'Timed out') sourceHandle = 'timeout';
+    if (sourceHandle === 'Sem horário disponível' || sourceHandle === 'No times available') {
+      sourceHandle = 'no_availability';
+    }
     // Correct cross-type handle contamination when srcType is known
     if (srcType === 'wait_for_reply') {
       if (sourceHandle === 'true') sourceHandle = 'replied';
@@ -289,6 +303,9 @@ export const logicFlowDataToGraph = (lfData, settings = {}) => {
     } else if (srcType === 'condition') {
       if (sourceHandle === 'replied') sourceHandle = 'true';
       else if (sourceHandle === 'timeout') sourceHandle = 'false';
+    } else if (srcType === 'scheduling') {
+      if (sourceHandle === 'true' || sourceHandle === 'replied') sourceHandle = 'completed';
+      else if (sourceHandle === 'false') sourceHandle = 'timeout';
     }
 
     return {

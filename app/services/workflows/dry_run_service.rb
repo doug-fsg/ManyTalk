@@ -79,6 +79,9 @@ module Workflows
       when 'wait_for_reply'
         handle_wait_for_reply(node, step, node_id, trace, depth)
 
+      when 'scheduling'
+        handle_scheduling(node, step, node_id, trace, depth)
+
       when 'condition'
         handle_condition(node, step, node_id, trace, depth)
       end
@@ -93,6 +96,17 @@ module Workflows
         traverse(@workflow.next_node_id(node_id), trace, depth + 1)
       else
         pause_at(node, step, [{ branch: 'skip' }])
+      end
+    end
+
+    def handle_scheduling(node, step, node_id, trace, depth)
+      branch = decision_for(node_id)
+      if branch.in?(%w[completed timeout no_availability])
+        apply_branch(step, branch)
+        next_id = @workflow.next_node_id(node_id, source_handle: branch)
+        traverse(next_id, trace, depth + 1)
+      else
+        pause_at(node, step, [{ branch: 'completed' }, { branch: 'timeout' }, { branch: 'no_availability' }])
       end
     end
 
@@ -177,6 +191,8 @@ module Workflows
         "#{data['duration']} #{data['unit']}"
       when 'wait_for_reply'
         "#{data['duration']} #{data['unit']} · #{data['wait_responder'] || 'contact'}"
+      when 'scheduling'
+        "calendar #{data['calendar_id']}"
       when 'condition'
         count = (data['conditions'] || []).length
         count.positive? ? "#{count} condição(ões)" : 'condição'

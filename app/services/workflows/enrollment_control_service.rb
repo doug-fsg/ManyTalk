@@ -59,7 +59,7 @@ module Workflows
         conversation = enrollment.conversation
         current_node = workflow.find_node(enrollment.current_node_id)
 
-        if %w[wait wait_for_reply ai_wait_for_intent].include?(current_node&.dig('type'))
+        if %w[wait wait_for_reply ai_wait_for_intent scheduling].include?(current_node&.dig('type'))
           delay = if enrollment.resume_at && enrollment.resume_at > Time.current
                     enrollment.resume_at - Time.current
                   else
@@ -115,7 +115,7 @@ module Workflows
           paused_by: nil,
           pause_reason: nil,
           resume_at: nil,
-          context: (enrollment.context || {}).except('reply_watch', 'intent_watch')
+          context: (enrollment.context || {}).except('reply_watch', 'intent_watch', 'scheduling_watch')
         )
 
         conversation = enrollment.conversation
@@ -127,6 +127,18 @@ module Workflows
     end
 
     def handle_reply(enrollment, message = nil)
+      if enrollment.scheduling_watch_active?
+        return if message.present? && !enrollment.scheduling_reply_matches_message?(message)
+
+        enrollment.with_lock do
+          enrollment.reload
+          return unless enrollment.scheduling_watch_active?
+
+          Scheduling::WorkflowSession.new(enrollment: enrollment, message: message).handle_reply
+        end
+        return
+      end
+
       if enrollment.intent_watch_active?
         return if message.present? && !enrollment.intent_matches_message?(message)
         return if skip_intent_enqueue?(enrollment, message)

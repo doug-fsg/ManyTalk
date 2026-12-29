@@ -5,7 +5,8 @@ module Workflows
     WAIT_KIND_KEYS = {
       'wait' => 'wait',
       'wait_for_reply' => 'wait_for_reply',
-      'ai_wait_for_intent' => 'wait_for_intent'
+      'ai_wait_for_intent' => 'wait_for_intent',
+      'scheduling' => 'scheduling'
     }.freeze
 
     class << self

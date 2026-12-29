@@ -4,29 +4,29 @@
 #
 # Table name: ai_attendant_configs
 #
-#  id                       :bigint           not null, primary key
-#  active                   :boolean          default(FALSE), not null
-#  agent_duties             :text
-#  agent_objective          :text
-#  agent_role               :text
-#  behavior_step_mode       :string           default("guide"), not null
-#  behavior_steps           :jsonb            not null
-#  company_context          :text
-#  debounce_seconds         :integer          default(5), not null
-#  detect_language          :boolean          default(FALSE), not null
-#  digital_agent_name       :string
-#  handoff_conditions       :text
-#  handoff_customer_message :text
-#  pause_reason             :string
-#  resume_when_credits_return :boolean        default(TRUE), not null
-#  schedule_mode            :string           default("always"), not null
-#  topics_to_avoid          :jsonb            not null
-#  created_at               :datetime         not null
-#  updated_at               :datetime         not null
-#  account_id               :bigint           not null
-#  avatar_id                :string           default("avatar_1"), not null
-#  many_ia_config_id        :string
-#  sender_agent_bot_id      :bigint
+#  id                         :bigint           not null, primary key
+#  active                     :boolean          default(FALSE), not null
+#  agent_duties               :text
+#  agent_objective            :text
+#  agent_role                 :text
+#  behavior_step_mode         :string           default("guide"), not null
+#  behavior_steps             :jsonb            not null
+#  company_context            :text
+#  debounce_seconds           :integer          default(5), not null
+#  detect_language            :boolean          default(FALSE), not null
+#  digital_agent_name         :string
+#  handoff_conditions         :text
+#  handoff_customer_message   :text
+#  pause_reason               :string
+#  resume_when_credits_return :boolean          default(TRUE), not null
+#  schedule_mode              :string           default("always"), not null
+#  topics_to_avoid            :jsonb            not null
+#  created_at                 :datetime         not null
+#  updated_at                 :datetime         not null
+#  account_id                 :bigint           not null
+#  avatar_id                  :string           default("avatar_1"), not null
+#  many_ia_config_id          :string
+#  sender_agent_bot_id        :bigint
 #
 # Indexes
 #

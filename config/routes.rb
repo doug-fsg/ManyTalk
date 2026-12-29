@@ -91,6 +91,18 @@ Rails.application.routes.draw do
             resources :enrollments, only: [:index], controller: 'workflow_enrollments'
           end
           resources :workflow_enrollment_summaries, only: [:index]
+          resources :appointment_calendars, only: [:index, :create, :show, :update, :destroy] do
+            member do
+              get :availability
+            end
+            resources :blocks, only: [:index, :create, :destroy], controller: 'appointment_blocks'
+          end
+          resources :appointment_bookings, only: [:index, :create, :show] do
+            member do
+              post :cancel
+              post :reschedule
+            end
+          end
           resources :workflow_schedules, only: [:index, :create, :show, :update, :destroy] do
             collection do
               get :audience_count

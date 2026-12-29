@@ -30,7 +30,7 @@ module WorkflowEnrollment::IntentWatch
     watch['intent_description'] = intent_description if intent_description.present?
 
     update!(
-      context: (context || {}).except('reply_watch').merge('intent_watch' => watch)
+      context: (context || {}).except('reply_watch', 'scheduling_watch').merge('intent_watch' => watch)
     )
   end
 

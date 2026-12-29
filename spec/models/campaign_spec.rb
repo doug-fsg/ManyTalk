@@ -149,7 +149,15 @@ RSpec.describe Campaign do
 
   describe 'validate_whatsapp_template_campaign' do
     let(:account) { create(:account) }
-    let(:whatsapp_channel) { create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud') }
+    let(:whatsapp_channel) do
+      create(
+        :channel_whatsapp,
+        account: account,
+        provider: 'whatsapp_cloud',
+        sync_templates: false,
+        validate_provider_config: false
+      )
+    end
     let(:whatsapp_inbox) { whatsapp_channel.inbox }
 
     it 'requires template_params for WhatsApp one-off campaigns' do
@@ -178,6 +186,70 @@ RSpec.describe Campaign do
 
       expect(campaign).not_to be_valid
       expect(campaign.errors[:base]).to include('Macros are not allowed for WhatsApp campaigns')
+    end
+
+    context 'when the template has a media header' do
+      let(:whatsapp_channel) do
+        create(
+          :channel_whatsapp,
+          account: account,
+          provider: 'whatsapp_cloud',
+          sync_templates: false,
+          validate_provider_config: false,
+          message_templates: [
+            {
+              'name' => 'promo_banner',
+              'language' => 'pt_BR',
+              'status' => 'approved',
+              'components' => [
+                { 'type' => 'HEADER', 'format' => 'IMAGE' },
+                { 'type' => 'BODY', 'text' => 'Olá {{1}}' }
+              ]
+            }
+          ]
+        )
+      end
+
+      def build_media_campaign(media_url)
+        build(
+          :campaign,
+          account: account,
+          inbox: whatsapp_inbox,
+          trigger_rules: {
+            'send_mode' => 'template_only',
+            'template_params' => {
+              'name' => 'promo_banner',
+              'language' => 'pt_BR',
+              'processed_params' => {
+                'header' => { 'media_url' => media_url, 'media_type' => 'image' },
+                'body' => { '1' => 'Maria' }
+              }
+            }
+          }
+        )
+      end
+
+      it 'rejects a blank media URL' do
+        campaign = build_media_campaign('')
+
+        expect(campaign).not_to be_valid
+        expect(campaign.errors[:base]).to include(I18n.t('campaigns.whatsapp.media_url_required'))
+      end
+
+      it 'rejects a Meta manager preview URL' do
+        campaign = build_media_campaign(
+          'https://business.facebook.com/latest/whatsapp_manager/template_details/?id=1'
+        )
+
+        expect(campaign).not_to be_valid
+        expect(campaign.errors[:base]).to include(I18n.t('campaigns.whatsapp.media_url_invalid'))
+      end
+
+      it 'accepts a public media file URL' do
+        campaign = build_media_campaign('https://cdn.example.com/banner.jpg')
+
+        expect(campaign).to be_valid
+      end
     end
   end
 end

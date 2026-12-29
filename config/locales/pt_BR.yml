@@ -18,6 +18,62 @@
 #available at https://guides.rubyonrails.org/i18n.html.
 pt_BR:
   hello: "Olá, mundo"
+  date:
+    abbr_day_names:
+      - dom
+      - seg
+      - ter
+      - qua
+      - qui
+      - sex
+      - sáb
+    day_names:
+      - domingo
+      - segunda-feira
+      - terça-feira
+      - quarta-feira
+      - quinta-feira
+      - sexta-feira
+      - sábado
+    abbr_month_names:
+      -
+      - jan
+      - fev
+      - mar
+      - abr
+      - mai
+      - jun
+      - jul
+      - ago
+      - set
+      - out
+      - nov
+      - dez
+    month_names:
+      -
+      - janeiro
+      - fevereiro
+      - março
+      - abril
+      - maio
+      - junho
+      - julho
+      - agosto
+      - setembro
+      - outubro
+      - novembro
+      - dezembro
+    formats:
+      default: "%d/%m/%Y"
+      short: "%d/%m"
+      long: "%d de %B de %Y"
+  time:
+    am: ""
+    pm: ""
+    formats:
+      default: "%d/%m/%Y %H:%M"
+      short: "%d/%m %H:%M"
+      long: "%d de %B de %Y %H:%M"
   messages:
     reset_password_success: Legal! A solicitação de alteração de senha foi bem sucedida. Verifique seu e-mail para obter instruções.
     reset_password_failure: Uh ho! Não conseguimos encontrar nenhum usuário com o e-mail especificado.
@@ -202,6 +258,7 @@ pt_BR:
           wait: "espera"
           wait_for_reply: "aguardar resposta"
           wait_for_intent: "aguardar intenção"
+          scheduling: "reservar horário"
         reasons:
           contact_replied: "contato respondeu"
           agent_replied: "agente respondeu"
@@ -349,3 +406,19 @@ pt_BR:
     seconds:
       one: "%{count} segundo"
       other: "%{count} segundos"
+  appointments:
+    errors:
+      future_bookings: "Este tipo de horário tem reservas futuras. Cancele ou conclua antes de desativar."
+      invalid_date: "Data inválida. Escolha outro dia."
+      inactive_calendar: "Este tipo de horário está inativo."
+      account_mismatch: "Contato e tipo de horário precisam ser da mesma conta."
+      invalid_slot: "Horário inválido. Escolha outro."
+      slot_unavailable: "Esse horário não está mais disponível. Escolha outro."
+      slot_full: "Esse horário acabou de ser preenchido. Escolha outro."
+      already_booked: "Este contato já tem reserva neste horário."
+      not_found: "Reserva não encontrada."
+      already_cancelled: "Esta reserva já foi cancelada."
+  campaigns:
+    whatsapp:
+      media_url_required: "Campanhas de WhatsApp exigem uma URL pública da mídia quando o template tem cabeçalho de mídia."
+      media_url_invalid: "A URL da mídia do cabeçalho precisa apontar para o arquivo público, não para uma página de preview da Meta ou do WhatsApp."

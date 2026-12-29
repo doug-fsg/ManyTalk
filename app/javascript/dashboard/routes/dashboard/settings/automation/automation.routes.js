@@ -69,6 +69,18 @@ export default {
               },
             },
             {
+              path: 'hours',
+              name: 'appointment_calendars',
+              redirect: to => ({
+                name: 'activities_view',
+                params: { accountId: to.params.accountId },
+                query: { panel: 'hours' },
+              }),
+              meta: {
+                permissions: ['administrator', 'agent'],
+              },
+            },
+            {
               path: 'forms',
               name: 'forms_list',
               component: FormsIndex,

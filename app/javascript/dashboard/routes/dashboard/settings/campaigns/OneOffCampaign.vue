@@ -236,6 +236,10 @@ import CampaignAudienceSelector from './CampaignAudienceSelector.vue';
 import CampaignWhatsappTemplateField from './CampaignWhatsappTemplateField.vue';
 import { INBOX_TYPES } from 'shared/mixins/inboxMixin';
 import { getMessageVariables } from '@chatwoot/utils';
+import {
+  allKeysRequired,
+  isWhatsAppComplete,
+} from 'dashboard/helper/templateHelper';
 import { CAMPAIGNS_EVENTS } from '../../../../helper/AnalyticsHelper/events';
 import { validatePhoneList } from './utils/phoneValidation';
 import {
@@ -337,7 +341,7 @@ export default {
         whatsappTemplatePayload: {
           required: () => {
             if (!this.isWhatsappMetaInbox) return true;
-            return !!this.whatsappTemplatePayload?.templateParams;
+            return this.isWhatsappTemplateComplete;
           },
         },
       };
@@ -375,6 +379,31 @@ export default {
       return (
         inbox?.channel_type === INBOX_TYPES.WHATSAPP &&
         inbox?.provider === 'whatsapp_cloud'
+      );
+    },
+    selectedWhatsappTemplate() {
+      const templateName = this.whatsappTemplatePayload?.templateParams?.name;
+      if (!templateName || !this.selectedInbox) return null;
+
+      const templates = this.$store.getters[
+        'inboxes/getFilteredWhatsAppTemplates'
+      ](Number(this.selectedInbox));
+      return templates.find(template => template.name === templateName) || null;
+    },
+    isWhatsappTemplateComplete() {
+      if (!this.isWhatsappMetaInbox) return true;
+
+      const payload = this.whatsappTemplatePayload;
+      if (!payload?.templateParams) return false;
+      if (payload.isComplete === false) return false;
+
+      const processedParams = payload.templateParams.processed_params || {};
+      const template = this.selectedWhatsappTemplate;
+      if (!template) return payload.isComplete === true;
+
+      return (
+        isWhatsAppComplete(template, processedParams) &&
+        allKeysRequired(processedParams)
       );
     },
     campaignMessageVariables() {
@@ -532,6 +561,11 @@ export default {
           !this.whatsappTemplatePayload?.templateParams
         ) {
           useAlert(this.$t('CAMPAIGN.ADD.FORM.WHATSAPP_TEMPLATE.REQUIRED'));
+        } else if (
+          this.isWhatsappMetaInbox &&
+          !this.isWhatsappTemplateComplete
+        ) {
+          useAlert(this.$t('WHATSAPP_TEMPLATES.PARSER.FORM_ERROR_MESSAGE'));
         }
         return;
       }

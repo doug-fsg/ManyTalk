@@ -56,6 +56,8 @@ module Workflows
               resume_after_reply_timeout(workflow, enrollment, conversation, node)
             when 'ai_wait_for_intent'
               resume_after_intent_timeout(workflow, enrollment, conversation, node)
+            when 'scheduling'
+              resume_after_scheduling_timeout(workflow, enrollment, conversation, node)
             else
               process_node(workflow, enrollment, conversation, node)
             end
@@ -241,6 +243,8 @@ module Workflows
           schedule_reply_watch(workflow, enrollment, conversation, node)
         when 'ai_wait_for_intent'
           schedule_intent_watch(workflow, enrollment, conversation, node)
+        when 'scheduling'
+          schedule_scheduling_watch(workflow, enrollment, conversation, node)
         when 'condition'
           handle_condition(workflow, enrollment, conversation, node, depth: depth)
         else
@@ -485,6 +489,8 @@ module Workflows
           schedule_reply_watch(workflow, enrollment, conversation, node)
         when 'ai_wait_for_intent'
           schedule_intent_watch(workflow, enrollment, conversation, node)
+        when 'scheduling'
+          schedule_scheduling_watch(workflow, enrollment, conversation, node)
         when 'condition'
           handle_condition(workflow, enrollment, conversation, node, depth: 0)
         when 'trigger'
@@ -582,6 +588,36 @@ module Workflows
           enrollment.update!(current_node_id: next_id)
           advance_from(workflow, enrollment, conversation, next_id, depth: 0)
         end
+      end
+
+      def schedule_scheduling_watch(workflow, enrollment, conversation, node)
+        execution = enrollment.workflow_step_executions.find_or_initialize_by(node_id: node['id'])
+        return if execution.status == 'completed'
+
+        enrollment.reload
+        if execution.persisted? && execution.status == 'scheduled' && enrollment.waiting? &&
+           enrollment.current_node_id == node['id'] && enrollment.scheduling_watch_active?
+          return
+        end
+
+        deadline_at = Scheduling::WorkflowSession.new(enrollment: enrollment).start(
+          workflow: workflow,
+          conversation: conversation,
+          node: node
+        )
+        return if deadline_at.blank?
+
+        execution.update!(status: 'scheduled', scheduled_at: deadline_at, job_id: nil)
+        wait_delay = [deadline_at - Time.current, 1.second].max
+        job = Workflows::StepJob.set(wait: wait_delay).perform_later(enrollment.id, node['id'])
+        execution.update!(job_id: job&.provider_job_id)
+        Workflows::ActivityLogger.log_waiting(conversation, workflow, node_type: 'scheduling')
+      end
+
+      def resume_after_scheduling_timeout(workflow, enrollment, conversation, node)
+        return unless enrollment.scheduling_watch_active?
+
+        Scheduling::WorkflowSession.new(enrollment: enrollment).timeout!
       end
 
       def resume_after_reply_timeout(workflow, enrollment, conversation, node)

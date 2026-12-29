@@ -90,6 +90,8 @@ module Workflows
         validate_ai_conversation_analysis_node(data, node)
       when 'ai_wait_for_intent'
         validate_ai_wait_for_intent_node(data, node)
+      when 'scheduling'
+        validate_scheduling_node(data, node)
       end
     end
 
@@ -126,6 +128,58 @@ module Workflows
 
     def validate_wait_node(data, node)
       validate_wait_duration(data, node)
+    end
+
+    def validate_scheduling_node(data, node)
+      calendar_id = data['calendar_id']
+      if calendar_id.blank?
+        add_error('Scheduling node requires a calendar', node_id: node['id'])
+        return
+      end
+
+      validate_scheduling_duration(data, node)
+
+      operations = Array(data['operations']).map(&:to_s)
+      allowed = %w[book list cancel reschedule]
+      if operations.present? && (operations - allowed).any?
+        add_error('Scheduling node has invalid operations', node_id: node['id'])
+      elsif data.key?('operations') && operations.empty?
+        add_error('Scheduling node requires at least one operation', node_id: node['id'])
+      end
+
+      messages = data['messages']
+      if messages.present? && !messages.is_a?(Hash)
+        add_error('Scheduling node messages must be an object', node_id: node['id'])
+      elsif messages.is_a?(Hash)
+        messages.each_value do |text|
+          next if text.blank?
+          next if text.is_a?(String) && text.length <= 500
+
+          add_error('Scheduling node message is invalid', node_id: node['id'])
+          break
+        end
+      end
+
+      return if account.blank?
+
+      calendar = account.appointment_calendars.find_by(id: calendar_id)
+      if calendar.blank?
+        add_error('Scheduling node calendar not found', node_id: node['id'])
+      elsif !calendar.active?
+        add_error('Scheduling node calendar is inactive', node_id: node['id'])
+      end
+    end
+
+    def validate_scheduling_duration(data, node)
+      unit = data['unit'].presence || 'hours'
+      duration = (data['duration'].presence || 24).to_i
+      limits = Constants::WAIT_LIMITS[unit]
+      add_error("Invalid wait unit: #{unit}", node_id: node['id']) unless limits
+      return unless limits
+
+      if duration < limits[:min] || duration > limits[:max]
+        add_error("Wait duration must be between #{limits[:min]} and #{limits[:max]} #{unit}", node_id: node['id'])
+      end
     end
 
     def validate_wait_for_reply_node(data, node)
@@ -368,6 +422,11 @@ module Workflows
         handle = edge['sourceHandle']
         unless Constants::INTENT_WATCH_SOURCE_HANDLES.include?(handle)
           add_error('AI wait for intent edges must use sourceHandle intent_detected or timeout', node_id: source_node['id'])
+        end
+      when 'scheduling'
+        handle = edge['sourceHandle']
+        unless Constants::SCHEDULING_SOURCE_HANDLES.include?(handle)
+          add_error('Scheduling edges must use sourceHandle completed, timeout or no_availability', node_id: source_node['id'])
         end
       end
     end

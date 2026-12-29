@@ -281,7 +281,7 @@ class Campaigns::SendContactJob < ApplicationJob
       raise 'WhatsApp template is required'
     end
 
-    content = template_preview_content(template_params)
+    content = whatsapp_template_message_content(campaign, template_params)
     Messages::MessageBuilder.new(
       user,
       conversation,
@@ -292,15 +292,13 @@ class Campaigns::SendContactJob < ApplicationJob
     ).perform
   end
 
-  def template_preview_content(template_params)
-    processed = template_params['processed_params']
-    return template_params['name'] if processed.blank?
+  def whatsapp_template_message_content(campaign, template_params)
+    rendered = Campaigns::WhatsappTemplateBodyRenderer.new(
+      channel: campaign.inbox.channel,
+      template_params: template_params
+    ).render
 
-    if processed.is_a?(Hash)
-      processed.values.flatten.compact.join(' ').presence || template_params['name']
-    else
-      template_params['name']
-    end
+    rendered.presence || campaign.message.presence || template_params['name']
   end
 
   def campaign_has_macro_only?(campaign)

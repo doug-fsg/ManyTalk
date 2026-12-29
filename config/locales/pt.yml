@@ -18,6 +18,62 @@
 #available at https://guides.rubyonrails.org/i18n.html.
 pt:
   hello: "Olá, mundo"
+  date:
+    abbr_day_names:
+      - dom
+      - seg
+      - ter
+      - qua
+      - qui
+      - sex
+      - sáb
+    day_names:
+      - domingo
+      - segunda-feira
+      - terça-feira
+      - quarta-feira
+      - quinta-feira
+      - sexta-feira
+      - sábado
+    abbr_month_names:
+      -
+      - jan
+      - fev
+      - mar
+      - abr
+      - mai
+      - jun
+      - jul
+      - ago
+      - set
+      - out
+      - nov
+      - dez
+    month_names:
+      -
+      - janeiro
+      - fevereiro
+      - março
+      - abril
+      - maio
+      - junho
+      - julho
+      - agosto
+      - setembro
+      - outubro
+      - novembro
+      - dezembro
+    formats:
+      default: "%d/%m/%Y"
+      short: "%d/%m"
+      long: "%d de %B de %Y"
+  time:
+    am: ""
+    pm: ""
+    formats:
+      default: "%d/%m/%Y %H:%M"
+      short: "%d/%m %H:%M"
+      long: "%d de %B de %Y %H:%M"
   messages:
     reset_password_success: Legal! Pedido de redefinição de senha bem sucedido. Verifique o seu e-mail para obter instruções.
     reset_password_failure: Uh ho! Não conseguimos encontrar nenhum uutilizador com o e-mail especificado.
@@ -274,3 +330,7 @@ pt:
     seconds:
       one: "%{count} segundo"
       other: "%{count} segundos"
+  campaigns:
+    whatsapp:
+      media_url_required: "Campanhas de WhatsApp exigem um URL público do media quando o template tem cabeçalho de media."
+      media_url_invalid: "O URL do media do cabeçalho precisa de apontar para o ficheiro público, não para uma página de pré-visualização da Meta ou do WhatsApp."

@@ -1,11 +1,11 @@
 {
   "ACTIVITIES": {
-    "TITLE": "Atividades",
+    "TITLE": "Calendário",
     "CREATE": "Nova Atividade",
     "NEW_ACTIVITY": "Nova Atividade",
     "EDIT": "Editar Atividade",
     "EMPTY": "Nenhuma atividade",
-    "DESCRIPTION": "Gerencie tarefas e mensagens agendadas",
+    "DESCRIPTION": "Reservas, tarefas e mensagens no mesmo lugar.",
     "TABS": { "LIST": "Lista", "BOARD": "Quadro" },
     "TYPE": {
       "TASK": "Tarefa",

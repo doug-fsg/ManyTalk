@@ -18,6 +18,62 @@
 #available at https://guides.rubyonrails.org/i18n.html.
 es:
   hello: "Hola mundo"
+  date:
+    abbr_day_names:
+      - dom
+      - lun
+      - mar
+      - mié
+      - jue
+      - vie
+      - sáb
+    day_names:
+      - domingo
+      - lunes
+      - martes
+      - miércoles
+      - jueves
+      - viernes
+      - sábado
+    abbr_month_names:
+      -
+      - ene
+      - feb
+      - mar
+      - abr
+      - may
+      - jun
+      - jul
+      - ago
+      - sep
+      - oct
+      - nov
+      - dic
+    month_names:
+      -
+      - enero
+      - febrero
+      - marzo
+      - abril
+      - mayo
+      - junio
+      - julio
+      - agosto
+      - septiembre
+      - octubre
+      - noviembre
+      - diciembre
+    formats:
+      default: "%d/%m/%Y"
+      short: "%d/%m"
+      long: "%d de %B de %Y"
+  time:
+    am: ""
+    pm: ""
+    formats:
+      default: "%d/%m/%Y %H:%M"
+      short: "%d/%m %H:%M"
+      long: "%d de %B de %Y %H:%M"
   messages:
     reset_password_success: '¡Genial! La solicitud de restablecimiento de contraseña ha sido exitosa. Revisa tu correo para ver las instrucciones.'
     reset_password_failure: '¡Uh ho! No hemos podido encontrar ningún usuario con el correo electrónico especificado.'
@@ -274,3 +330,7 @@ es:
     seconds:
       one: "%{count} segundo"
       other: "%{count} segundos"
+  campaigns:
+    whatsapp:
+      media_url_required: "Las campañas de WhatsApp requieren una URL pública del medio cuando la plantilla tiene encabezado multimedia."
+      media_url_invalid: "La URL del medio del encabezado debe apuntar al archivo público, no a una página de vista previa de Meta o WhatsApp."

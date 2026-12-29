@@ -179,5 +179,81 @@ RSpec.describe Campaigns::SendContactJob do
         expect(open_conversation.assignee_id).to eq(agent.id)
       end
     end
+
+    context 'when sending a WhatsApp Cloud template campaign' do
+      let(:whatsapp_template) do
+        {
+          'name' => 'promo_banner',
+          'language' => 'pt_BR',
+          'status' => 'approved',
+          'category' => 'MARKETING',
+          'components' => [
+            { 'type' => 'HEADER', 'format' => 'IMAGE' },
+            { 'type' => 'BODY', 'text' => 'Olá {{1}}, sua oferta chegou.' }
+          ]
+        }
+      end
+      let(:whatsapp_channel) do
+        create(
+          :channel_whatsapp,
+          account: account,
+          provider: 'whatsapp_cloud',
+          sync_templates: false,
+          validate_provider_config: false,
+          message_templates: [whatsapp_template]
+        )
+      end
+      let(:whatsapp_inbox) { whatsapp_channel.inbox }
+      let(:campaign) do
+        create(
+          :campaign,
+          account: account,
+          inbox: whatsapp_inbox,
+          campaign_type: :one_off,
+          campaign_status: :processing,
+          message: 'Olá {{1}}, sua oferta chegou.',
+          sender: admin,
+          trigger_rules: {
+            'send_mode' => 'template_only',
+            'template_params' => {
+              'name' => 'promo_banner',
+              'language' => 'pt_BR',
+              'processed_params' => {
+                'header' => {
+                  'media_url' => 'https://cdn.example.com/banner.jpg',
+                  'media_type' => 'image'
+                },
+                'body' => { '1' => '@nome' }
+              }
+            }
+          }
+        )
+      end
+      let(:contact_data) { { 'type' => 'Contact', 'id' => '5511999990006', 'nome' => 'Maria' } }
+      let(:delivery_result) { Whatsapp::CampaignDeliveryWait::Result.new(status: :sent) }
+
+      before do
+        stub_request(:any, /graph.facebook.com/).to_return(
+          status: 200,
+          body: { messages: [{ id: 'wamid.test' }] }.to_json,
+          headers: { 'Content-Type' => 'application/json' }
+        )
+        allow_any_instance_of(Whatsapp::CampaignDeliveryWait).to receive(:call).and_return(delivery_result)
+        allow(redis_double).to receive(:get).with("campaign:#{campaign.id}:total_count").and_return('1')
+        allow(redis_double).to receive(:get).with("campaign:#{campaign.id}:processed_count").and_return('1')
+        allow(redis_double).to receive(:get).with("campaign:#{campaign.id}:sent_count").and_return('1')
+        allow(redis_double).to receive(:get).with("campaign:#{campaign.id}:failed_count").and_return('0')
+        allow(redis_double).to receive(:get).with("campaign:#{campaign.id}:last_broadcast_at").and_return('0')
+      end
+
+      it 'stores the rendered template body instead of processed_params hashes' do
+        described_class.perform_now(campaign.id, contact_data)
+
+        message = Message.order(:id).last
+        expect(message.content).to eq('Olá Maria, sua oferta chegou.')
+        expect(message.content).not_to include('media_url')
+        expect(message.content).not_to include('=>')
+      end
+    end
   end
 end

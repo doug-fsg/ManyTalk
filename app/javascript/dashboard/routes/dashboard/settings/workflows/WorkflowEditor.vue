@@ -118,6 +118,7 @@ const NODE_TYPE_LABEL_KEYS = {
   ai_outreach: 'WORKFLOW.EDITOR.NODE_CALL_CLIENT',
   ai_conversation_analysis: 'WORKFLOW.EDITOR.NODE_CONVERSATION_ANALYSIS',
   ai_wait_for_intent: 'WORKFLOW.EDITOR.NODE_AI_WAIT_FOR_INTENT',
+  scheduling: 'WORKFLOW.EDITOR.NODE_SCHEDULING',
 };
 
 const editingNodeTypeLabel = computed(() => {
@@ -134,6 +135,7 @@ const LARGE_NODE_MODAL_TYPES = [
   'action',
   'ai_outreach',
   'wait_for_reply',
+  'scheduling',
 ];
 
 const editingNodeModalSize = computed(() => {

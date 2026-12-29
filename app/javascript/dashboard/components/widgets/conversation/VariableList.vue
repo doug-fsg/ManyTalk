@@ -26,6 +26,10 @@ export default {
       type: String,
       default: '',
     },
+    extraVariables: {
+      type: Array,
+      default: () => [],
+    },
   },
   computed: {
     ...mapGetters({
@@ -38,7 +42,7 @@ export default {
       ];
     },
     standardAttributeVariables() {
-      return MESSAGE_VARIABLES.filter(variable => {
+      return [...MESSAGE_VARIABLES, ...this.extraVariables].filter(variable => {
         return (
           variable.label.includes(this.searchKey) ||
           variable.key.includes(this.searchKey)

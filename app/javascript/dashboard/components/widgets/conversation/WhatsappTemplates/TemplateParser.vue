@@ -77,7 +77,57 @@
       <p class="media-hint">
         {{ $t('WHATSAPP_TEMPLATES.PARSER.HEADER_MEDIA_HINT') }}
       </p>
-      <div class="template__variable-item">
+      <div v-if="campaignMode" class="media-source-toggle">
+        <button
+          type="button"
+          class="media-source-button"
+          :class="{ active: mediaInputMode === 'upload' }"
+          @click="mediaInputMode = 'upload'"
+        >
+          {{ $t('WHATSAPP_TEMPLATES.PARSER.HEADER_MEDIA_UPLOAD') }}
+        </button>
+        <button
+          type="button"
+          class="media-source-button"
+          :class="{ active: mediaInputMode === 'url' }"
+          @click="mediaInputMode = 'url'"
+        >
+          {{ $t('WHATSAPP_TEMPLATES.PARSER.HEADER_MEDIA_USE_URL') }}
+        </button>
+      </div>
+      <div
+        v-if="campaignMode && mediaInputMode === 'upload'"
+        class="template__variable-item"
+      >
+        <span class="variable-label">
+          {{ headerComponent.format }}
+        </span>
+        <div class="media-upload-controls">
+          <input
+            ref="mediaFileInput"
+            type="file"
+            class="hidden-file-input"
+            :accept="headerMediaAccept"
+            @change="onMediaFileChange"
+          />
+          <woot-button
+            size="small"
+            variant="smooth"
+            color-scheme="secondary"
+            :is-loading="isUploadingMedia"
+            @click="$refs.mediaFileInput.click()"
+          >
+            {{ $t('WHATSAPP_TEMPLATES.PARSER.HEADER_MEDIA_UPLOAD') }}
+          </woot-button>
+          <span
+            v-if="processedParams.header.media_url"
+            class="media-upload-url"
+          >
+            {{ processedParams.header.media_url }}
+          </span>
+        </div>
+      </div>
+      <div v-else class="template__variable-item">
         <span class="variable-label">
           {{ headerComponent.format }}
         </span>
@@ -86,7 +136,9 @@
           type="url"
           class="variable-input"
           :styles="{ marginBottom: 0 }"
-          :placeholder="$t('WHATSAPP_TEMPLATES.PARSER.HEADER_MEDIA_URL_PLACEHOLDER')"
+          :placeholder="
+            $t('WHATSAPP_TEMPLATES.PARSER.HEADER_MEDIA_URL_PLACEHOLDER')
+          "
         />
       </div>
       <div
@@ -101,7 +153,9 @@
           type="text"
           class="variable-input"
           :styles="{ marginBottom: 0 }"
-          :placeholder="$t('WHATSAPP_TEMPLATES.PARSER.HEADER_MEDIA_NAME_PLACEHOLDER')"
+          :placeholder="
+            $t('WHATSAPP_TEMPLATES.PARSER.HEADER_MEDIA_NAME_PLACEHOLDER')
+          "
         />
       </div>
     </div>
@@ -128,7 +182,12 @@
       </div>
     </div>
 
-    <p v-if="$v.$dirty && $v.$invalid" class="error">
+    <p
+      v-if="
+        ($v.$dirty && $v.$invalid) || (campaignMode && isCampaignFormInvalid)
+      "
+      class="error"
+    >
       {{ $t('WHATSAPP_TEMPLATES.PARSER.FORM_ERROR_MESSAGE') }}
     </p>
 
@@ -150,12 +209,15 @@
 
 <script>
 import { requiredIf } from 'vuelidate/lib/validators';
+import { useAlert } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import { uploadFile } from 'dashboard/helper/uploadHelper';
 import {
   allKeysRequired,
   buildTemplateParameters,
   COMPONENT_TYPES,
   findComponentByType,
+  getHeaderMediaFormat,
   getTextHeaderVariables,
   hasMediaHeader,
   interpolateParamsValues,
@@ -164,6 +226,8 @@ import {
   replaceTemplateVariables,
   requiresDynamicMediaUrl,
   shouldUseEnhancedTemplateFormat,
+  WHATSAPP_HEADER_MEDIA_ACCEPT,
+  WHATSAPP_HEADER_MEDIA_MAX_BYTES,
 } from 'dashboard/helper/templateHelper';
 import {
   applySavedTemplateDefaults,
@@ -207,6 +271,8 @@ export default {
   data() {
     return {
       processedParams: {},
+      mediaInputMode: this.campaignMode ? 'upload' : 'url',
+      isUploadingMedia: false,
     };
   },
   computed: {
@@ -215,6 +281,15 @@ export default {
     },
     headerComponent() {
       return findComponentByType(this.template, COMPONENT_TYPES.HEADER);
+    },
+    headerMediaFormat() {
+      return getHeaderMediaFormat(this.template);
+    },
+    headerMediaAccept() {
+      return WHATSAPP_HEADER_MEDIA_ACCEPT[this.headerMediaFormat] || '';
+    },
+    headerMediaMaxBytes() {
+      return WHATSAPP_HEADER_MEDIA_MAX_BYTES[this.headerMediaFormat] || 0;
     },
     hasMediaHeader() {
       return hasMediaHeader(this.template);
@@ -245,6 +320,9 @@ export default {
     },
     isFormInvalid() {
       return !isWhatsAppComplete(this.template, this.processedParams);
+    },
+    isCampaignFormInvalid() {
+      return this.isFormInvalid || this.$v.$invalid;
     },
     renderedHeader() {
       const header = this.headerComponent;
@@ -346,7 +424,7 @@ export default {
         ? replaceTemplateVariables(bodyComponent.text, interpolatedParams)
         : '';
 
-      return {
+      const payload = {
         message: messageContent,
         templateParams: {
           name: this.template.name,
@@ -356,6 +434,12 @@ export default {
           processed_params: interpolatedParams,
         },
       };
+
+      if (this.campaignMode) {
+        payload.isComplete = !this.isCampaignFormInvalid;
+      }
+
+      return payload;
     },
     emitCampaignPayload() {
       this.$emit('change', this.buildPayload());
@@ -379,6 +463,38 @@ export default {
       }
 
       this.updateUISettings(settingsUpdate);
+    },
+    async onMediaFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      if (this.headerMediaMaxBytes && file.size > this.headerMediaMaxBytes) {
+        useAlert(
+          this.$t('WHATSAPP_TEMPLATES.PARSER.HEADER_MEDIA_FILE_TOO_LARGE', {
+            size: Math.round(this.headerMediaMaxBytes / (1024 * 1024)),
+          })
+        );
+        return;
+      }
+
+      this.isUploadingMedia = true;
+      try {
+        const { fileUrl } = await uploadFile(file);
+        this.processedParams.header.media_url = fileUrl;
+        if (
+          this.headerMediaFormat === 'DOCUMENT' &&
+          !this.processedParams.header.media_name
+        ) {
+          this.processedParams.header.media_name = file.name;
+        }
+      } catch (error) {
+        useAlert(
+          this.$t('WHATSAPP_TEMPLATES.PARSER.HEADER_MEDIA_UPLOAD_ERROR')
+        );
+      } finally {
+        this.isUploadingMedia = false;
+      }
     },
     generateVariables() {
       const baseParams = buildTemplateParameters(this.template);
@@ -408,6 +524,30 @@ export default {
 
 .media-hint {
   @apply text-xs text-slate-500 dark:text-slate-400 mb-2.5;
+}
+
+.media-source-toggle {
+  @apply flex gap-2 mb-2.5;
+}
+
+.media-source-button {
+  @apply text-xs text-slate-500 dark:text-slate-400 bg-transparent border-0 p-0 cursor-pointer underline;
+
+  &.active {
+    @apply text-woot-500 font-medium;
+  }
+}
+
+.media-upload-controls {
+  @apply flex-1 ml-2.5 flex flex-col gap-1;
+}
+
+.hidden-file-input {
+  @apply hidden;
+}
+
+.media-upload-url {
+  @apply text-xs text-slate-600 dark:text-slate-300 break-all;
 }
 
 .template__variable-item {

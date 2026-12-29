@@ -30,7 +30,8 @@ export const getHeaderMediaFormat = template => {
   return format ? format.toUpperCase() : null;
 };
 
-export const getHeaderMediaBadgeLabel = template => getHeaderMediaFormat(template);
+export const getHeaderMediaBadgeLabel = template =>
+  getHeaderMediaFormat(template);
 
 export const requiresDynamicMediaUrl = template => hasMediaHeader(template);
 
@@ -42,15 +43,49 @@ export const shouldUseEnhancedTemplateFormat = template => {
 export const buildTemplateParameters = template =>
   buildWhatsAppProcessedParams(template);
 
+const BLOCKED_MEDIA_HOSTS = [
+  'business.facebook.com',
+  'www.facebook.com',
+  'facebook.com',
+  'business.whatsapp.com',
+  'web.whatsapp.com',
+  'www.whatsapp.com',
+  'whatsapp.com',
+];
+
+const isBlockedMediaHost = hostname => {
+  const host = hostname.toLowerCase();
+  return BLOCKED_MEDIA_HOSTS.some(
+    blocked => host === blocked || host.endsWith(`.${blocked}`)
+  );
+};
+
 export const isValidPublicMediaUrl = url => {
   if (!url || typeof url !== 'string') return false;
 
   try {
     const parsed = new URL(url.trim());
-    return ['http:', 'https:'].includes(parsed.protocol);
+    if (!['http:', 'https:'].includes(parsed.protocol)) return false;
+    if (isBlockedMediaHost(parsed.hostname)) return false;
+    if (parsed.pathname.toLowerCase().includes('whatsapp_manager')) {
+      return false;
+    }
+    return true;
   } catch {
     return false;
   }
+};
+
+export const WHATSAPP_HEADER_MEDIA_MAX_BYTES = {
+  IMAGE: 5 * 1024 * 1024,
+  VIDEO: 16 * 1024 * 1024,
+  DOCUMENT: 100 * 1024 * 1024,
+};
+
+export const WHATSAPP_HEADER_MEDIA_ACCEPT = {
+  IMAGE: 'image/jpeg,image/png',
+  VIDEO: 'video/mp4',
+  DOCUMENT: '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,application/pdf',
 };
 
 export const allKeysRequired = value => {

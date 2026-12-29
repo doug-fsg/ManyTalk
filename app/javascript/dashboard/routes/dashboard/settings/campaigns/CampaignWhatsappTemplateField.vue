@@ -22,6 +22,12 @@
     <span v-if="showError && !hasTemplate" class="message">
       {{ $t('CAMPAIGN.ADD.FORM.WHATSAPP_TEMPLATE.REQUIRED') }}
     </span>
+    <span
+      v-else-if="showError && hasTemplate && !isTemplateComplete"
+      class="message"
+    >
+      {{ $t('WHATSAPP_TEMPLATES.PARSER.FORM_ERROR_MESSAGE') }}
+    </span>
   </div>
 </template>
 
@@ -61,6 +67,9 @@ export default {
   computed: {
     hasTemplate() {
       return !!this.localParams?.templateParams;
+    },
+    isTemplateComplete() {
+      return this.localParams?.isComplete === true;
     },
   },
   watch: {

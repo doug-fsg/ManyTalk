@@ -31,6 +31,10 @@ module Workflows
         agent.last_name
         agent.email
         conversation.id
+        scheduling.date
+        scheduling.time
+        scheduling.datetime
+        scheduling.calendar
       ]
     end
 
@@ -58,9 +62,32 @@ module Workflows
       when 'agent.last_name' then last_name(@conversation.assignee&.name)
       when 'agent.email' then @conversation.assignee&.email
       when 'conversation.id' then @conversation.display_id
+      when 'scheduling.date' then scheduling_local&.strftime('%d/%m')
+      when 'scheduling.time' then scheduling_local&.strftime('%H:%M')
+      when 'scheduling.datetime' then scheduling_local&.strftime('%d/%m %H:%M')
+      when 'scheduling.calendar' then last_booking&.appointment_calendar&.name
       else
         resolve_custom(key)
       end
+    end
+
+    def last_booking
+      return @last_booking if defined?(@last_booking)
+
+      booking_id = scheduling_payload['last_booking_id']
+      @last_booking = booking_id.present? ? @account.appointment_bookings.find_by(id: booking_id) : nil
+    end
+
+    def scheduling_payload
+      enrollment = WorkflowEnrollment.where(conversation_id: @conversation.id).order(updated_at: :desc).first
+      (enrollment&.context || {})['scheduling'] || {}
+    end
+
+    def scheduling_local
+      booking = last_booking
+      return if booking.blank?
+
+      booking.starts_at.in_time_zone(booking.appointment_calendar.zone)
     end
 
     def first_name(name)

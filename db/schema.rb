@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_07_230000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_19_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -237,6 +237,93 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_07_230000) do
     t.index ["account_id"], name: "index_applied_slas_on_account_id"
     t.index ["conversation_id"], name: "index_applied_slas_on_conversation_id"
     t.index ["sla_policy_id"], name: "index_applied_slas_on_sla_policy_id"
+  end
+
+  create_table "appointment_blocks", force: :cascade do |t|
+    t.bigint "appointment_calendar_id", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.string "reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["appointment_calendar_id", "starts_at", "ends_at"], name: "idx_appt_blocks_on_calendar_range"
+    t.index ["appointment_calendar_id"], name: "idx_appt_blocks_on_calendar_id"
+  end
+
+  create_table "appointment_bookings", force: :cascade do |t|
+    t.bigint "appointment_calendar_id", null: false
+    t.bigint "account_id", null: false
+    t.bigint "contact_id", null: false
+    t.bigint "conversation_id"
+    t.bigint "workflow_enrollment_id"
+    t.bigint "source_message_id"
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.string "status", default: "confirmed", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "contact_id", "status", "starts_at"], name: "idx_appt_bookings_account_contact_status_start"
+    t.index ["account_id", "starts_at"], name: "index_appointment_bookings_on_account_id_and_starts_at"
+    t.index ["account_id"], name: "index_appointment_bookings_on_account_id"
+    t.index ["appointment_calendar_id", "contact_id", "starts_at"], name: "idx_appt_bookings_unique_contact_slot", unique: true, where: "((status)::text = 'confirmed'::text)"
+    t.index ["appointment_calendar_id", "starts_at"], name: "idx_appt_bookings_confirmed_slot", where: "((status)::text = 'confirmed'::text)"
+    t.index ["appointment_calendar_id"], name: "idx_appt_bookings_on_calendar_id"
+    t.index ["contact_id"], name: "index_appointment_bookings_on_contact_id"
+    t.index ["conversation_id"], name: "index_appointment_bookings_on_conversation_id"
+    t.index ["source_message_id"], name: "idx_appt_bookings_source_message", unique: true, where: "(source_message_id IS NOT NULL)"
+    t.index ["workflow_enrollment_id"], name: "index_appointment_bookings_on_workflow_enrollment_id"
+  end
+
+  create_table "appointment_calendar_hours", force: :cascade do |t|
+    t.bigint "appointment_calendar_id", null: false
+    t.bigint "account_id", null: false
+    t.integer "day_of_week", null: false
+    t.boolean "closed_all_day", default: false, null: false
+    t.boolean "open_all_day", default: false, null: false
+    t.integer "open_hour"
+    t.integer "open_minutes"
+    t.integer "close_hour"
+    t.integer "close_minutes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_appointment_calendar_hours_on_account_id"
+    t.index ["appointment_calendar_id", "day_of_week"], name: "idx_appt_cal_hours_on_calendar_and_dow", unique: true
+    t.index ["appointment_calendar_id"], name: "idx_appt_cal_hours_on_calendar_id"
+  end
+
+  create_table "appointment_calendar_inboxes", force: :cascade do |t|
+    t.bigint "appointment_calendar_id", null: false
+    t.bigint "inbox_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["appointment_calendar_id", "inbox_id"], name: "idx_appt_cal_inboxes_unique", unique: true
+    t.index ["appointment_calendar_id"], name: "idx_appt_cal_inboxes_on_calendar_id"
+    t.index ["inbox_id"], name: "index_appointment_calendar_inboxes_on_inbox_id"
+  end
+
+  create_table "appointment_calendar_members", force: :cascade do |t|
+    t.bigint "appointment_calendar_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["appointment_calendar_id", "user_id"], name: "idx_appt_cal_members_unique", unique: true
+    t.index ["appointment_calendar_id"], name: "idx_appt_cal_members_on_calendar_id"
+    t.index ["user_id"], name: "index_appointment_calendar_members_on_user_id"
+  end
+
+  create_table "appointment_calendars", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "timezone", default: "America/Sao_Paulo", null: false
+    t.string "status", default: "active", null: false
+    t.string "visibility", default: "account", null: false
+    t.jsonb "settings", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "name"], name: "index_appointment_calendars_on_account_id_and_name"
+    t.index ["account_id", "status"], name: "index_appointment_calendars_on_account_id_and_status"
+    t.index ["account_id"], name: "index_appointment_calendars_on_account_id"
   end
 
   create_table "articles", force: :cascade do |t|
@@ -1377,6 +1464,20 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_07_230000) do
   add_foreign_key "ai_attendant_configs", "accounts"
   add_foreign_key "ai_attendant_configs", "agent_bots", column: "sender_agent_bot_id"
   add_foreign_key "ai_attendant_runs", "accounts"
+  add_foreign_key "appointment_blocks", "appointment_calendars"
+  add_foreign_key "appointment_bookings", "accounts"
+  add_foreign_key "appointment_bookings", "appointment_calendars"
+  add_foreign_key "appointment_bookings", "contacts"
+  add_foreign_key "appointment_bookings", "conversations"
+  add_foreign_key "appointment_bookings", "messages", column: "source_message_id"
+  add_foreign_key "appointment_bookings", "workflow_enrollments"
+  add_foreign_key "appointment_calendar_hours", "accounts"
+  add_foreign_key "appointment_calendar_hours", "appointment_calendars"
+  add_foreign_key "appointment_calendar_inboxes", "appointment_calendars"
+  add_foreign_key "appointment_calendar_inboxes", "inboxes"
+  add_foreign_key "appointment_calendar_members", "appointment_calendars"
+  add_foreign_key "appointment_calendar_members", "users"
+  add_foreign_key "appointment_calendars", "accounts"
   add_foreign_key "contact_pipeline_events", "accounts"
   add_foreign_key "contact_pipeline_events", "contact_pipeline_positions"
   add_foreign_key "contact_pipeline_events", "contacts"

@@ -32,6 +32,9 @@ class Whatsapp::OneoffWhatsappCampaignService
     raise 'Campaign is stopped' if campaign.stopped?
     raise 'WhatsApp template is required' if campaign.trigger_rules['template_params'].blank?
     raise 'Macros are not allowed for WhatsApp campaigns' if campaign.trigger_rules['macro_id'].present?
+
+    media_error = Campaigns::WhatsappTemplateMediaValidator.new(campaign: campaign).error_message
+    raise media_error if media_error.present?
   end
 
   def enqueue_contacts(resolver, delay_seconds)

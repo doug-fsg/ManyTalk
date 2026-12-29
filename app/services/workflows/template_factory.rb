@@ -173,6 +173,88 @@ module Workflows
           ],
           'settings' => REACTIVATION_SETTINGS
         }
+      },
+      'scheduling_booking' => {
+        name: 'Reservar horário pelo WhatsApp',
+        description: 'Boas-vindas, reserva de horário e ramos de confirmação, falta de vaga e tempo esgotado.',
+        category: 'atendimento',
+        trigger_event: 'conversation_created',
+        graph: {
+          'nodes' => [
+            {
+              'id' => 'trigger_1',
+              'type' => 'trigger',
+              'data' => { 'event_name' => 'conversation_created', 'conditions' => [] }
+            },
+            {
+              'id' => 'action_welcome',
+              'type' => 'action',
+              'data' => {
+                'label' => 'Boas-vindas',
+                'action_name' => 'send_message',
+                'action_params' => ['Olá! Posso te ajudar a reservar um horário.']
+              }
+            },
+            {
+              'id' => 'sched_1',
+              'type' => 'scheduling',
+              'data' => {
+                'label' => 'Reservar horário',
+                'operations' => %w[book list cancel reschedule],
+                'duration' => 24,
+                'unit' => 'hours'
+              }
+            },
+            {
+              'id' => 'action_confirmed',
+              'type' => 'action',
+              'data' => {
+                'label' => 'Confirmar reserva',
+                'action_name' => 'send_message',
+                'action_params' => ['Horário confirmado. Se precisar alterar, é só responder nesta conversa.']
+              }
+            },
+            {
+              'id' => 'action_label',
+              'type' => 'action',
+              'data' => {
+                'label' => 'Etiqueta de reserva',
+                'action_name' => 'add_label',
+                'action_params' => ['reserva-confirmada']
+              }
+            },
+            {
+              'id' => 'action_no_slot',
+              'type' => 'action',
+              'data' => {
+                'label' => 'Sem horário disponível',
+                'action_name' => 'send_message',
+                'action_params' => ['No momento não há horários disponíveis. Um atendente pode te ajudar.']
+              }
+            },
+            {
+              'id' => 'action_timeout',
+              'type' => 'action',
+              'data' => {
+                'label' => 'Tempo esgotado',
+                'action_name' => 'send_message',
+                'action_params' => ['Não recebemos sua escolha. Quando quiser, envie uma mensagem de novo.']
+              }
+            }
+          ],
+          'edges' => [
+            { 'source' => 'trigger_1', 'target' => 'action_welcome' },
+            { 'source' => 'action_welcome', 'target' => 'sched_1' },
+            { 'source' => 'sched_1', 'target' => 'action_confirmed', 'sourceHandle' => 'completed' },
+            { 'source' => 'action_confirmed', 'target' => 'action_label' },
+            { 'source' => 'sched_1', 'target' => 'action_no_slot', 'sourceHandle' => 'no_availability' },
+            { 'source' => 'sched_1', 'target' => 'action_timeout', 'sourceHandle' => 'timeout' }
+          ],
+          'settings' => FOLLOW_UP_SETTINGS.merge(
+            'cancel_on_agent_reply' => false,
+            'pause_on_contact_reply' => true
+          )
+        }
       }
     }.freeze
 
@@ -198,6 +280,7 @@ module Workflows
       raise ArgumentError, "Unknown template: #{template_key}" if template.blank?
 
       graph = template[:graph].deep_dup
+      assign_scheduling_calendar!(graph, account)
       layout_graph!(graph)
       validation = GraphValidationService.new(graph: graph, account: account).perform
       raise ArgumentError, validation[:errors].map { |e| e[:message] }.join(', ') unless validation[:valid]
@@ -214,6 +297,19 @@ module Workflows
 
     def self.step_count_for(graph)
       (graph['nodes'] || []).count { |node| node['type'] != 'trigger' }
+    end
+
+    def self.assign_scheduling_calendar!(graph, account)
+      calendar = account.appointment_calendars.find_by(status: 'active')
+      return if calendar.blank?
+
+      (graph['nodes'] || []).each do |node|
+        next unless node['type'] == 'scheduling'
+
+        node['data'] ||= {}
+        node['data']['calendar_id'] ||= calendar.id
+        node['data']['calendar_name'] ||= calendar.name
+      end
     end
 
     def self.layout_graph!(graph)

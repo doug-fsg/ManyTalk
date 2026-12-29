@@ -49,6 +49,7 @@ class WorkflowEnrollment < ApplicationRecord
   include WorkflowEnrollment::Lifecycle
   include WorkflowEnrollment::ReplyWatch
   include WorkflowEnrollment::IntentWatch
+  include WorkflowEnrollment::SchedulingWatch
   include WorkflowEnrollment::WatchContext
 
   STATUSES = %w[active waiting paused completed cancelled].freeze
@@ -94,7 +95,7 @@ class WorkflowEnrollment < ApplicationRecord
         status: 'cancelled',
         cancel_reason: reason,
         cancelled_at: Time.current,
-        context: (context || {}).except('reply_watch', 'intent_watch')
+        context: (context || {}).except('reply_watch', 'intent_watch', 'scheduling_watch')
       )
       workflow_step_executions.where(status: 'scheduled').update_all(status: 'skipped', updated_at: Time.current)
     end
@@ -106,7 +107,7 @@ class WorkflowEnrollment < ApplicationRecord
         status: 'completed',
         completed_at: Time.current,
         current_node_id: nil,
-        context: (context || {}).except('reply_watch', 'intent_watch')
+        context: (context || {}).except('reply_watch', 'intent_watch', 'scheduling_watch')
       )
     end
   end

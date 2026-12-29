@@ -19,6 +19,12 @@ const textareaRef = ref(null);
 const showVariables = ref(false);
 const variableSearchTerm = ref('');
 const triggerStart = ref(-1);
+const schedulingVariables = [
+  { label: 'Data da reserva', key: 'scheduling.date' },
+  { label: 'Horário da reserva', key: 'scheduling.time' },
+  { label: 'Data e horário da reserva', key: 'scheduling.datetime' },
+  { label: 'Tipo de horário reservado', key: 'scheduling.calendar' },
+];
 
 const currentValue = computed(() => {
   if (props.value !== undefined && props.value !== null) return String(props.value);
@@ -117,6 +123,7 @@ const insertVariable = async variableKey => {
       >
         <VariableList
           :search-key="variableSearchTerm"
+          :extra-variables="schedulingVariables"
           @click="insertVariable"
         />
       </div>

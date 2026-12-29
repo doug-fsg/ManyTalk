@@ -42,6 +42,13 @@
           >
             {{ filteredTotalLabel }}
           </span>
+          <button
+            type="button"
+            class="hidden md:inline-flex text-xs text-woot-600 dark:text-woot-400 hover:underline"
+            @click="goConfigureHours"
+          >
+            {{ $t('CALENDAR.CONFIGURE') }}
+          </button>
         </div>
 
         <!-- Lado direito: Pesquisa - Mês/Lista - Filtros - Nova Atividade -->
@@ -351,7 +358,7 @@
               <!-- Lista de atividades do dia (mostra até 8, scroll para mais) -->
               <div class="space-y-1 overflow-y-auto max-h-[200px] min-h-[24px]">
                 <div
-                  v-for="activity in day.activities.slice(0, 8)"
+                  v-for="activity in day.activities.slice(0, 3)"
                   :key="activity.id"
                   :class="[
                     'activity-card-mini px-2 py-1 rounded text-xs cursor-pointer transition-all duration-150 group relative',
@@ -363,25 +370,28 @@
                 >
                   <div class="flex items-center gap-1">
                     <fluent-icon
-                      :icon="activity.activity_type === 'scheduled_message' ? 'send-clock' : 'checkmark-circle'"
+                      :icon="eventIcon(activity)"
                       size="10"
                     />
                     <span class="truncate font-medium">
-                      {{ formatTime(activity.scheduled_at) }} {{ activity.title }}
+                      {{ eventLabel(activity) }}
                     </span>
                   </div>
                   <!-- Nome do contato -->
-                  <div v-if="activity.contact" class="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5 truncate">
-                    👤 {{ activity.contact.name }}
+                  <div
+                    v-if="activity.contact && activity.kind !== 'booking'"
+                    class="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5 truncate"
+                  >
+                    {{ activity.contact.name }}
                   </div>
                 </div>
                 <!-- Mostrar "+N mais" se houver mais atividades -->
                 <div
-                  v-if="day.activities.length > 8"
+                  v-if="day.activities.length > 3"
                   class="text-xs text-slate-500 dark:text-slate-400 px-2 py-1 cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 font-medium"
                   @click.stop="selectDay(day)"
                 >
-                  +{{ day.activities.length - 8 }} mais
+                  {{ $t('CALENDAR.MORE', { count: day.activities.length - 3 }) }}
                 </div>
               </div>
             </div>
@@ -434,7 +444,7 @@
                     ]"
                   >
                     <fluent-icon
-                      :icon="activity.activity_type === 'scheduled_message' ? 'send-clock' : 'checkmark-circle'"
+                      :icon="eventIcon(activity)"
                       size="20"
                       :class="getActivityIconColorClass(activity)"
                     />
@@ -506,7 +516,7 @@
 
     <!-- Modal de visualização -->
     <woot-modal
-      v-if="showDetailModal && selectedActivity"
+      v-if="showDetailModal && selectedActivity && selectedActivity.kind !== 'booking'"
       :show.sync="showDetailModal"
       :on-close="closeDetailModal"
     >
@@ -516,6 +526,29 @@
         @edit="openEditFromDetail"
         @delete="deleteActivity"
         @complete="completeActivity"
+      />
+    </woot-modal>
+
+    <woot-modal
+      v-if="showDetailModal && selectedActivity && selectedActivity.kind === 'booking'"
+      :show.sync="showDetailModal"
+      :on-close="closeDetailModal"
+    >
+      <booking-detail-modal
+        :booking="selectedActivity.booking"
+        @close="closeDetailModal"
+        @updated="loadActivities"
+      />
+    </woot-modal>
+
+    <woot-modal
+      v-if="showBookingModal"
+      :show.sync="showBookingModal"
+      :on-close="() => (showBookingModal = false)"
+    >
+      <register-booking-modal
+        @close="showBookingModal = false"
+        @created="loadActivities"
       />
     </woot-modal>
 
@@ -529,6 +562,7 @@
         :activity="selectedActivity"
         :contact-id="selectedActivity && selectedActivity.contact_id ? selectedActivity.contact_id : null"
         :pipeline-id="pipelineId"
+        :default-activity-type="createActivityType"
         @submit="handleActivitySubmit"
         @cancel="closeFormModal"
       />
@@ -559,12 +593,12 @@
                 class="flex-1 min-w-0 text-left"
                 @click="openActivityDetail(activity); closeDayModal()"
               >
-                <span class="text-sm font-medium text-slate-900 dark:text-white">{{ activity.title }}</span>
+                <span class="text-sm font-medium text-slate-900 dark:text-white">{{ eventLabel(activity) }}</span>
                 <span class="block text-xs text-slate-500">{{ formatTime(activity.scheduled_at) }}</span>
               </button>
               <div class="flex items-center gap-1 flex-shrink-0">
                 <button
-                  v-if="activity.status === 'pending'"
+                  v-if="activity.kind !== 'booking' && activity.status === 'pending'"
                   type="button"
                   class="p-1.5 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400"
                   @click.stop="completeActivity(activity.id)"
@@ -572,7 +606,7 @@
                   <fluent-icon icon="checkmark" size="14" />
                 </button>
                 <button
-                  v-if="activity.status === 'pending' || activity.status === 'failed'"
+                  v-if="activity.kind !== 'booking' && (activity.status === 'pending' || activity.status === 'failed')"
                   type="button"
                   class="p-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400"
                   @click.stop="deleteActivity(activity.id)"
@@ -616,7 +650,7 @@
                 ]"
               >
                 <fluent-icon
-                  :icon="tooltipActivity.activity_type === 'scheduled_message' ? 'send-clock' : 'checkmark-circle'"
+                  :icon="eventIcon(tooltipActivity)"
                   size="16"
                   :class="getActivityIconColorClass(tooltipActivity)"
                 />
@@ -673,7 +707,7 @@
             <div class="flex items-center gap-2 text-xs">
               <fluent-icon icon="tag" size="12" class="text-slate-400 dark:text-slate-500 flex-shrink-0" />
               <span class="text-slate-700 dark:text-slate-300">
-                {{ tooltipActivity.activity_type === 'scheduled_message' ? 'Mensagem Agendada' : 'Tarefa' }}
+                {{ tooltipTypeLabel(tooltipActivity) }}
               </span>
             </div>
           </div>
@@ -695,6 +729,8 @@ import FluentIcon from 'shared/components/FluentIcon/DashboardIcon.vue';
 import Spinner from 'shared/components/Spinner.vue';
 import ActivityFormModal from './ActivityFormModal.vue';
 import ActivityDetailModal from '../../activities/components/ActivityDetailModal.vue';
+import BookingDetailModal from '../../activities/components/BookingDetailModal.vue';
+import RegisterBookingModal from '../../activities/components/RegisterBookingModal.vue';
 import { useAlert } from 'dashboard/composables';
 import { mapGetters } from 'vuex';
 import {
@@ -725,6 +761,8 @@ export default {
     Spinner,
     ActivityFormModal,
     ActivityDetailModal,
+    BookingDetailModal,
+    RegisterBookingModal,
   },
   props: {
     pipelineId: {
@@ -774,6 +812,8 @@ export default {
       tooltipAbove: true,
       showDayModal: false,
       selectedDay: null,
+      showBookingModal: false,
+      createActivityType: 'task',
     };
   },
   computed: {
@@ -783,8 +823,34 @@ export default {
       activitiesMeta: 'activities/getActivitiesMeta',
     }),
     activities() {
-      if (!this.$store.state.activities) return [];
-      return this.$store.state.activities.records || [];
+      const records = this.$store.state.activities
+        ? this.$store.state.activities.records || []
+        : [];
+      const bookings = (this.$store.state.appointmentCalendars?.bookings || [])
+        .filter(booking => booking.status === 'confirmed')
+        .map(booking => ({
+          id: `booking-${booking.id}`,
+          kind: 'booking',
+          activity_type: 'booking',
+          title: booking.contact?.name || this.$t('APPOINTMENT.BOOKING'),
+          scheduled_at: booking.starts_at,
+          status: booking.status,
+          contact: booking.contact,
+          calendar_id: booking.appointment_calendar_id,
+          calendar_name: booking.calendar_name,
+          booking,
+        }));
+      return [...records.map(item => ({ ...item, kind: item.activity_type })), ...bookings];
+    },
+    calendarFilters() {
+      return this.$store.getters['appointmentCalendars/getFilters'] || {
+        type: 'all',
+        status: 'all',
+        calendarId: 'all',
+      };
+    },
+    createIntent() {
+      return this.$store.getters['appointmentCalendars/getCreateIntent'];
     },
     currentMonthLabel() {
       return format(this.currentDate, 'MMMM yyyy', { locale: ptBR });
@@ -827,6 +893,24 @@ export default {
       // Filtro de tipo
       if (this.filters.type !== 'all') {
         result = result.filter(a => a.activity_type === this.filters.type);
+      }
+
+      if (this.calendarFilters.type !== 'all') {
+        result = result.filter(a => a.kind === this.calendarFilters.type || a.activity_type === this.calendarFilters.type);
+      }
+      if (this.calendarFilters.status === 'pending') {
+        result = result.filter(a => a.kind === 'booking' || a.status === 'pending');
+      }
+      if (this.calendarFilters.status === 'overdue') {
+        result = result.filter(a => {
+          if (a.kind === 'booking') return false;
+          return a.status === 'pending' && isPast(parseISO(a.scheduled_at));
+        });
+      }
+      if (this.calendarFilters.calendarId !== 'all') {
+        result = result.filter(
+          a => a.kind !== 'booking' || String(a.calendar_id) === String(this.calendarFilters.calendarId)
+        );
       }
 
       // Busca
@@ -901,10 +985,7 @@ export default {
       return groups;
     },
     filteredTotalCount() {
-      if (this.searchTerm) {
-        return this.filteredActivities.length;
-      }
-      return this.activitiesMeta?.count ?? this.filteredActivities.length;
+      return this.filteredActivities.length;
     },
     filteredTotalLabel() {
       const key = this.searchTerm
@@ -962,11 +1043,16 @@ export default {
     'filters.dateTo'() {
       this.loadActivities();
     },
+    createIntent(intent) {
+      this.applyCreateIntent(intent);
+    },
   },
   mounted() {
     this.$store.dispatch('agents/get');
+    this.$store.dispatch('appointmentCalendars/get');
     this.applyRouteQueryFilters();
     this.loadActivities();
+    this.applyCreateIntent(this.createIntent);
   },
   methods: {
     applyRouteQueryFilters() {
@@ -1010,6 +1096,13 @@ export default {
           params: this.buildLoadParams(),
           merge: false,
         });
+        const monthStart = startOfMonth(this.currentDate);
+        const monthEnd = endOfMonth(this.currentDate);
+        await this.$store.dispatch('appointmentCalendars/getBookings', {
+          starts_from: startOfWeek(monthStart).toISOString(),
+          starts_to: endOfWeek(monthEnd).toISOString(),
+          status: 'confirmed',
+        });
       } catch (error) {
         useAlert(this.$t('ACTIVITIES.ERRORS.LOAD_FAILED'));
       } finally {
@@ -1042,8 +1135,34 @@ export default {
       this.showDayModal = false;
       this.selectedDay = null;
     },
+    applyCreateIntent(intent) {
+      if (!intent) return;
+      if (intent === 'booking') {
+        this.showBookingModal = true;
+      } else {
+        this.selectedActivity = null;
+        this.createActivityType =
+          intent === 'scheduled_message' ? 'scheduled_message' : 'task';
+        this.showFormModal = true;
+      }
+      this.$store.dispatch('appointmentCalendars/setCreateIntent', null);
+    },
+    goConfigureHours() {
+      this.$router.push({
+        name: 'activities_view',
+        query: { panel: 'hours' },
+      });
+    },
+    tooltipTypeLabel(activity) {
+      if (activity.kind === 'booking') return this.$t('APPOINTMENT.BOOKING');
+      if (activity.activity_type === 'scheduled_message') {
+        return this.$t('ACTIVITIES.TYPE.SCHEDULED_MESSAGE');
+      }
+      return this.$t('ACTIVITIES.TYPE.TASK');
+    },
     openCreateModal() {
       this.selectedActivity = null;
+      this.createActivityType = 'task';
       this.showFormModal = true;
     },
     openActivityDetail(activity) {
@@ -1111,7 +1230,31 @@ export default {
     formatTime(dateString) {
       return format(parseISO(dateString), 'HH:mm');
     },
+    eventIcon(activity) {
+      if (activity.kind === 'booking') return 'calendar-clock';
+      if (activity.activity_type === 'scheduled_message') return 'send-clock';
+      return 'checkmark-circle';
+    },
+    eventLabel(activity) {
+      const time = this.formatTime(activity.scheduled_at);
+      if (activity.kind === 'booking') {
+        return `${time} · ${activity.title} · ${activity.calendar_name || ''}`;
+      }
+      if (activity.activity_type === 'scheduled_message') {
+        return `${time} · ${activity.title}`;
+      }
+      return activity.title;
+    },
     getActivityClass(activity) {
+      if (activity.kind === 'booking') {
+        return 'bg-green-50 dark:bg-green-900/30 text-green-800 dark:text-green-300 border-l-2 border-green-500';
+      }
+      if (activity.activity_type === 'task' || activity.kind === 'task') {
+        return 'bg-violet-50 dark:bg-violet-900/30 text-violet-800 dark:text-violet-300 border-l-2 border-violet-500';
+      }
+      if (activity.activity_type === 'scheduled_message') {
+        return 'bg-pink-50 dark:bg-pink-900/30 text-pink-800 dark:text-pink-300 border-l-2 border-pink-500';
+      }
       const scheduledDate = parseISO(activity.scheduled_at);
       const isOverdue = activity.status === 'pending' && isPast(scheduledDate);
 
@@ -1130,6 +1273,9 @@ export default {
       return 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 border-l-2 border-slate-400';
     },
     getActivityBorderClass(activity) {
+      if (activity.kind === 'booking') {
+        return 'border-l-4 border-l-green-500';
+      }
       const scheduledDate = parseISO(activity.scheduled_at);
       const isOverdue = activity.status === 'pending' && isPast(scheduledDate);
 
@@ -1145,6 +1291,9 @@ export default {
       return 'border-l-4 border-l-slate-400';
     },
     getActivityIconBgClass(activity) {
+      if (activity.kind === 'booking') {
+        return 'bg-green-100 dark:bg-green-900/30';
+      }
       const scheduledDate = parseISO(activity.scheduled_at);
       const isOverdue = activity.status === 'pending' && isPast(scheduledDate);
 
@@ -1160,6 +1309,9 @@ export default {
       return 'bg-slate-100 dark:bg-slate-700';
     },
     getActivityIconColorClass(activity) {
+      if (activity.kind === 'booking') {
+        return 'text-green-600 dark:text-green-400';
+      }
       const scheduledDate = parseISO(activity.scheduled_at);
       const isOverdue = activity.status === 'pending' && isPast(scheduledDate);
 
@@ -1175,6 +1327,9 @@ export default {
       return 'text-slate-600 dark:text-slate-400';
     },
     getStatusBadgeClass(activity) {
+      if (activity.kind === 'booking') {
+        return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400';
+      }
       const scheduledDate = parseISO(activity.scheduled_at);
       const isOverdue = activity.status === 'pending' && isPast(scheduledDate);
 
@@ -1201,6 +1356,7 @@ export default {
       return 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300';
     },
     getStatusLabel(status) {
+      if (status === 'confirmed') return this.$t('APPOINTMENT.BOOKING');
       const key = `ACTIVITIES.STATUS.${status.toUpperCase()}`;
       return this.$t(key) !== key ? this.$t(key) : status;
     },

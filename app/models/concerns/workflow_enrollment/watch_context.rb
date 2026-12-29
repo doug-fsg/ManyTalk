@@ -5,7 +5,7 @@ module WorkflowEnrollment::WatchContext
   extend ActiveSupport::Concern
 
   def clear_all_watches!
-    keys_to_remove = %w[reply_watch intent_watch]
+    keys_to_remove = %w[reply_watch intent_watch scheduling_watch]
     current = context || {}
     return unless keys_to_remove.any? { |k| current.key?(k) }
 

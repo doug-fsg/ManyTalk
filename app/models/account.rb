@@ -39,6 +39,8 @@ class Account < ApplicationRecord
 
   has_many :account_users, dependent: :destroy_async
   has_many :activities, dependent: :destroy_async
+  has_many :appointment_calendars, dependent: :destroy_async
+  has_many :appointment_bookings, dependent: :destroy_async
   has_many :agent_bot_inboxes, dependent: :destroy_async
   has_many :agent_bots, dependent: :destroy_async
   has_many :api_channels, dependent: :destroy_async, class_name: '::Channel::Api'

@@ -221,6 +221,7 @@ en:
           wait: "wait"
           wait_for_reply: "wait for reply"
           wait_for_intent: "wait for intent"
+          scheduling: "book a time"
         reasons:
           contact_replied: "contact replied"
           agent_replied: "agent replied"
@@ -368,3 +369,19 @@ en:
     seconds:
       one: "%{count} second"
       other: "%{count} seconds"
+  appointments:
+    errors:
+      future_bookings: "This schedule has upcoming bookings. Cancel or complete them before deactivating."
+      invalid_date: "Invalid date. Choose another day."
+      inactive_calendar: "This schedule is inactive."
+      account_mismatch: "Contact and schedule must belong to the same account."
+      invalid_slot: "Invalid time. Choose another slot."
+      slot_unavailable: "That time is no longer available. Choose another."
+      slot_full: "That time was just filled. Choose another."
+      already_booked: "This contact already has a booking at this time."
+      not_found: "Booking not found."
+      already_cancelled: "This booking is already cancelled."
+  campaigns:
+    whatsapp:
+      media_url_required: "WhatsApp campaigns require a public media URL for templates with a media header."
+      media_url_invalid: "The header media URL must be a public file URL, not a Meta or WhatsApp preview page."

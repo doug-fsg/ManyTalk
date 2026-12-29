@@ -13,7 +13,9 @@ RSpec.describe Workflows::TemplateFactory do
       expect(templates.map { |t| t[:key] }).to contain_exactly(
         'follow_up_basic',
         'crm_stage_changed',
-        'welcome_conversation'
+        'welcome_conversation',
+        'reactivation_30d',
+        'scheduling_booking'
       )
       expect(templates.first).to include(:name, :description, :category, :trigger_event, :step_count)
     end
@@ -42,6 +44,18 @@ RSpec.describe Workflows::TemplateFactory do
 
       trigger = workflow.graph['nodes'].find { |n| n['type'] == 'trigger' }
       expect(trigger.dig('data', 'event_name')).to eq('conversation_created')
+    end
+
+    it 'creates scheduling_booking with post-booking branches' do
+      create(:appointment_calendar, account: account, status: 'active')
+      workflow = described_class.clone_to_account('scheduling_booking', account: account, user: user)
+
+      node_types = workflow.graph['nodes'].map { |n| n['type'] }
+      expect(node_types).to include('scheduling')
+      handles = workflow.graph['edges'].map { |e| e['sourceHandle'] }.compact
+      expect(handles).to include('completed', 'timeout', 'no_availability')
+      scheduling = workflow.graph['nodes'].find { |n| n['type'] == 'scheduling' }
+      expect(scheduling.dig('data', 'calendar_id')).to be_present
     end
 
     it 'raises for unknown template' do

@@ -39,7 +39,7 @@ module Workflows
 
     WAIT_RESPONDERS = %w[contact agent any].freeze
 
-    NODE_TYPES = %w[trigger wait wait_for_reply condition action ai_outreach ai_conversation_analysis ai_wait_for_intent].freeze
+    NODE_TYPES = %w[trigger wait wait_for_reply condition action ai_outreach ai_conversation_analysis ai_wait_for_intent scheduling].freeze
 
     AI_ANALYSIS_TYPES = %w[
       executive_summary
@@ -93,11 +93,12 @@ module Workflows
       'support' => 'Tom empático, focado em resolver o problema.'
     }.freeze
 
-    BRANCH_NODE_TYPES = %w[condition wait_for_reply ai_wait_for_intent].freeze
+    BRANCH_NODE_TYPES = %w[condition wait_for_reply ai_wait_for_intent scheduling].freeze
 
     CONDITION_SOURCE_HANDLES = %w[true false].freeze
     REPLY_WATCH_SOURCE_HANDLES = %w[replied timeout].freeze
     INTENT_WATCH_SOURCE_HANDLES = %w[intent_detected timeout].freeze
+    SCHEDULING_SOURCE_HANDLES = %w[completed timeout no_availability].freeze
 
     MAX_INTENT_DESCRIPTION_LENGTH = 500
 

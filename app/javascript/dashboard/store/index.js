@@ -12,6 +12,7 @@ import auditlogs from './modules/auditlogs';
 import automations from './modules/automations';
 import workflows from './modules/workflows';
 import workflowSchedules from './modules/workflowSchedules';
+import appointmentCalendars from './modules/appointmentCalendars';
 import accountForms from './modules/accountForms';
 import bulkActions from './modules/bulkActions';
 import campaigns from './modules/campaigns';
@@ -68,6 +69,7 @@ export default new Vuex.Store({
     automations,
     workflows,
     workflowSchedules,
+    appointmentCalendars,
     accountForms,
     auditlogs,
     bulkActions,

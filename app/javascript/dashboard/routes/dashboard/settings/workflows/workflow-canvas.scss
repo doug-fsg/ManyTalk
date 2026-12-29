@@ -138,6 +138,67 @@
   white-space: nowrap;
 }
 
+.workflow-lf-card--scheduling {
+  width: 176px;
+  height: 112px;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.workflow-lf-card--scheduling .workflow-lf-card__content {
+  flex: 1;
+  min-width: 0;
+  padding-right: 4px;
+}
+
+.workflow-lf-card__ports {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+  width: 72px;
+  padding: 8px 8px 8px 0;
+  text-align: right;
+}
+
+.workflow-lf-card__port {
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.workflow-lf-card__port--completed {
+  color: #15803d;
+}
+
+.workflow-lf-card__port--none {
+  color: #b45309;
+}
+
+.workflow-lf-card__port--timeout {
+  color: #b91c1c;
+}
+
+.workflow-lf-card.is-dark .workflow-lf-card__port--completed,
+.dark .workflow-lf-card__port--completed,
+.workflow-canvas--dark .workflow-lf-card__port--completed {
+  color: #86efac;
+}
+
+.workflow-lf-card.is-dark .workflow-lf-card__port--none,
+.dark .workflow-lf-card__port--none,
+.workflow-canvas--dark .workflow-lf-card__port--none {
+  color: #fcd34d;
+}
+
+.workflow-lf-card.is-dark .workflow-lf-card__port--timeout,
+.dark .workflow-lf-card__port--timeout,
+.workflow-canvas--dark .workflow-lf-card__port--timeout {
+  color: #fca5a5;
+}
+
 .workflow-lf-card.is-dark .workflow-lf-card__subtitle,
 .dark .workflow-lf-card__subtitle,
 .workflow-canvas--dark .workflow-lf-card__subtitle {

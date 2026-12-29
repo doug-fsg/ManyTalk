@@ -14,7 +14,8 @@ module Workflows
       'action' => 'Ação',
       'ai_outreach' => 'Chamar cliente',
       'ai_conversation_analysis' => 'Avaliar Conversa',
-      'ai_wait_for_intent' => 'Aguardar intenção'
+      'ai_wait_for_intent' => 'Aguardar intenção',
+      'scheduling' => 'Reservar horário'
     }.freeze
 
     ACTION_NAME_LABELS = {

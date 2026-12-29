@@ -70,6 +70,17 @@ describe('templateHelper media support', () => {
       expect(isValidPublicMediaUrl('ftp://x.com/a.jpg')).toBe(false);
       expect(isValidPublicMediaUrl('not-a-url')).toBe(false);
     });
+
+    it('rejects Meta manager and WhatsApp preview pages', () => {
+      expect(
+        isValidPublicMediaUrl(
+          'https://business.facebook.com/latest/whatsapp_manager/template_details/?id=1'
+        )
+      ).toBe(false);
+      expect(
+        isValidPublicMediaUrl('https://www.facebook.com/photo.php?fbid=1')
+      ).toBe(false);
+    });
   });
 
   describe('shouldUseEnhancedTemplateFormat', () => {

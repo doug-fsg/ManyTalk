@@ -28,6 +28,7 @@ const NODE_ICONS = {
   wait: 'clock',
   wait_for_reply: 'arrow-reply',
   condition: 'chevron-right',
+  scheduling: 'calendar-clock',
   ai_outreach: 'bot',
   ai_conversation_analysis: 'document',
 };
@@ -38,6 +39,8 @@ const CHOICE_META = {
   timeout: { icon: 'clock', labelKey: 'WORKFLOW.SIMULATE.CHOICE_TIMEOUT' },
   true: { icon: 'checkmark', labelKey: 'WORKFLOW.SIMULATE.CHOICE_TRUE' },
   false: { icon: 'dismiss', labelKey: 'WORKFLOW.SIMULATE.CHOICE_FALSE' },
+  completed: { icon: 'checkmark', labelKey: 'WORKFLOW.EDITOR.BRANCH_SCHEDULING_COMPLETED' },
+  no_availability: { icon: 'calendar-clock', labelKey: 'WORKFLOW.EDITOR.BRANCH_SCHEDULING_NONE' },
 };
 
 const iconFor = type => NODE_ICONS[type] || 'info';

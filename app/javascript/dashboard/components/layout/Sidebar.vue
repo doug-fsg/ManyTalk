@@ -13,8 +13,12 @@
       @open-notification-panel="openNotificationPanel"
       @open-announcements-modal="openAnnouncementsModal"
     />
+    <calendar-secondary-sidebar
+      v-if="showSecondarySidebar && isOnActivitiesPage"
+      @toggle-accounts="toggleAccountModal"
+    />
     <secondary-sidebar
-      v-if="showSecondarySidebar && !isOnActivitiesPage"
+      v-else-if="showSecondarySidebar"
       :class="sidebarClassName"
       :account-id="accountId"
       :inboxes="inboxes"
@@ -44,6 +48,7 @@ import {
 
 import PrimarySidebar from './sidebarComponents/Primary.vue';
 import SecondarySidebar from './sidebarComponents/Secondary.vue';
+import CalendarSecondarySidebar from './sidebarComponents/CalendarSecondarySidebar.vue';
 import keyboardEventListenerMixins from 'shared/mixins/keyboardEventListenerMixins';
 import router, { routesWithPermissions } from '../../routes';
 import {
@@ -56,6 +61,7 @@ export default {
   components: {
     PrimarySidebar,
     SecondarySidebar,
+    CalendarSecondarySidebar,
   },
   mixins: [keyboardEventListenerMixins],
   props: {

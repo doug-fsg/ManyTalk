@@ -14,6 +14,7 @@ import WorkflowAiOutreachPanel from './WorkflowAiOutreachPanel.vue';
 import WorkflowAiAnalysisPanel from './WorkflowAiAnalysisPanel.vue';
 import WorkflowAiWaitForIntentPanel from './WorkflowAiWaitForIntentPanel.vue';
 import WorkflowActionList from './WorkflowActionList.vue';
+import WorkflowSchedulingPanel from './WorkflowSchedulingPanel.vue';
 
 const props = defineProps({
   node: { type: Object, default: null },
@@ -108,6 +109,11 @@ const NODE_META_BASE = {
     color: '#7C3AED',
     icon: 'M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.847a4.5 4.5 0 003.09 3.09L15.75 12l-2.847.813a4.5 4.5 0 00-3.09 3.09zM12 8v4l3 3',
     labelKey: 'WORKFLOW.EDITOR.NODE_AI_WAIT_FOR_INTENT',
+  },
+  scheduling: {
+    color: '#0F766E',
+    icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+    labelKey: 'WORKFLOW.EDITOR.NODE_SCHEDULING',
   },
 };
 
@@ -368,6 +374,14 @@ const stepLabelTitleClass =
 
       <template v-if="nodeType === 'ai_wait_for_intent'">
         <WorkflowAiWaitForIntentPanel
+          :node-props="nodeProps"
+          :read-only="readOnly"
+          @update-node="patch => emit('update-node', patch)"
+        />
+      </template>
+
+      <template v-if="nodeType === 'scheduling'">
+        <WorkflowSchedulingPanel
           :node-props="nodeProps"
           :read-only="readOnly"
           @update-node="patch => emit('update-node', patch)"

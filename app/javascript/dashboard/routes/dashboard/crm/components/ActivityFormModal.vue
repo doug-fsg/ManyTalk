@@ -253,6 +253,7 @@ export default {
     contactId: { type: Number, default: null },
     pipelineId: { type: [Number, String], default: null },
     contact: { type: Object, default: null },
+    defaultActivityType: { type: String, default: 'task' },
   },
   computed: {
     ...mapGetters({ currentUser: 'getCurrentUser' }),
@@ -410,8 +411,13 @@ export default {
       }
       this.metadata = this.activity.metadata || {};
       this.whatsappTemplateParams = this.metadata?.whatsapp?.template_params || null;
-    } else if (this.inboxes.length === 1) {
-      this.form.inbox_id = this.inboxes[0].id;
+    } else {
+      if (this.defaultActivityType) {
+        this.form.activity_type = this.defaultActivityType;
+      }
+      if (this.inboxes.length === 1) {
+        this.form.inbox_id = this.inboxes[0].id;
+      }
     }
   },
   methods: {

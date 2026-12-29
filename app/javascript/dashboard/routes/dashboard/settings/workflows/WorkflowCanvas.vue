@@ -509,7 +509,7 @@ export default {
       const offsetY = offsetYForSourceAnchor(sourceAnchorId);
       const target = findClearPosition(
         this.lf,
-        source.x + WORKFLOW_NODE_WIDTH + NODE_INSERT_GAP_X,
+        source.x + (source.width || WORKFLOW_NODE_WIDTH) + NODE_INSERT_GAP_X,
         source.y + offsetY
       );
 

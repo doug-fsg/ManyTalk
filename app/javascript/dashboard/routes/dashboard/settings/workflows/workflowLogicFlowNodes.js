@@ -61,6 +61,12 @@ const NODE_META = {
     iconPath:
       'M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.847a4.5 4.5 0 003.09 3.09L15.75 12l-2.847.813a4.5 4.5 0 00-3.09 3.09zM12 8v4l3 3',
   },
+  scheduling: {
+    title: 'Reservar horário',
+    color: '#0F766E',
+    iconPath:
+      'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+  },
 };
 
 export const getWorkflowNodeVisual = type => {
@@ -89,6 +95,8 @@ const AI_TONE_SHORT = {
 export const WORKFLOW_NODE_WIDTH = 128;
 export const WORKFLOW_NODE_HEIGHT = 84;
 export const WORKFLOW_BRANCH_NODE_HEIGHT = 84;
+export const WORKFLOW_SCHEDULING_NODE_WIDTH = 176;
+export const WORKFLOW_SCHEDULING_NODE_HEIGHT = 112;
 
 let workflowCanvasDarkMode =
   typeof document !== 'undefined' &&
@@ -104,7 +112,22 @@ export const isWorkflowCanvasDark = () => workflowCanvasDarkMode;
 const workflowNodeHeight = isBranch =>
   isBranch ? WORKFLOW_BRANCH_NODE_HEIGHT : WORKFLOW_NODE_HEIGHT;
 
-export const BRANCH_NODE_TYPES = ['condition', 'wait_for_reply', 'ai_wait_for_intent'];
+export const workflowNodeDimensions = type => {
+  if (type === 'scheduling') {
+    return {
+      width: WORKFLOW_SCHEDULING_NODE_WIDTH,
+      height: WORKFLOW_SCHEDULING_NODE_HEIGHT,
+    };
+  }
+  return { width: WORKFLOW_NODE_WIDTH, height: workflowNodeHeight(isBranchNodeType(type)) };
+};
+
+export const BRANCH_NODE_TYPES = [
+  'condition',
+  'wait_for_reply',
+  'ai_wait_for_intent',
+  'scheduling',
+];
 
 export const isBranchNodeType = type => BRANCH_NODE_TYPES.includes(type);
 
@@ -112,6 +135,7 @@ export const workflowAnchorInId = nodeId => `${nodeId}_in`;
 export const workflowAnchorOutId = nodeId => `${nodeId}_out`;
 export const workflowAnchorOutTrueId = nodeId => `${nodeId}_out_true`;
 export const workflowAnchorOutFalseId = nodeId => `${nodeId}_out_false`;
+export const workflowAnchorOutNoneId = nodeId => `${nodeId}_out_none`;
 
 /** Maps graph sourceHandle to LogicFlow source anchor id. */
 export const sourceHandleToAnchorId = (nodeId, sourceHandle, nodeType) => {
@@ -127,7 +151,15 @@ export const sourceHandleToAnchorId = (nodeId, sourceHandle, nodeType) => {
     if (handle === 'intent_detected') return workflowAnchorOutTrueId(nodeId);
     if (handle === 'timeout') return workflowAnchorOutFalseId(nodeId);
   }
-  if (handle === 'true' || handle === 'replied' || handle === 'intent_detected') return workflowAnchorOutTrueId(nodeId);
+  if (nodeType === 'scheduling') {
+    if (handle === 'completed') return workflowAnchorOutTrueId(nodeId);
+    if (handle === 'no_availability') return workflowAnchorOutNoneId(nodeId);
+    if (handle === 'timeout') return workflowAnchorOutFalseId(nodeId);
+  }
+  if (handle === 'true' || handle === 'replied' || handle === 'intent_detected' || handle === 'completed') {
+    return workflowAnchorOutTrueId(nodeId);
+  }
+  if (handle === 'no_availability') return workflowAnchorOutNoneId(nodeId);
   if (handle === 'false' || handle === 'timeout') return workflowAnchorOutFalseId(nodeId);
   return workflowAnchorOutTrueId(nodeId);
 };
@@ -135,13 +167,21 @@ export const sourceHandleToAnchorId = (nodeId, sourceHandle, nodeType) => {
 /** Maps LogicFlow source anchor id back to graph sourceHandle. */
 export const anchorIdToSourceHandle = (anchorId, nodeType) => {
   const id = String(anchorId || '');
+  if (id.endsWith('_out_none')) {
+    return 'no_availability';
+  }
   if (id.endsWith('_out_true')) {
     if (nodeType === 'wait_for_reply') return 'replied';
     if (nodeType === 'ai_wait_for_intent') return 'intent_detected';
+    if (nodeType === 'scheduling') return 'completed';
     return 'true';
   }
   if (id.endsWith('_out_false')) {
-    return nodeType === 'wait_for_reply' || nodeType === 'ai_wait_for_intent' ? 'timeout' : 'false';
+    return nodeType === 'wait_for_reply' ||
+      nodeType === 'ai_wait_for_intent' ||
+      nodeType === 'scheduling'
+      ? 'timeout'
+      : 'false';
   }
   return undefined;
 };
@@ -154,6 +194,11 @@ export const sourceHandleLabel = (sourceHandle, nodeType) => {
   if (nodeType === 'ai_wait_for_intent') {
     if (sourceHandle === 'intent_detected') return 'Detectada';
     if (sourceHandle === 'timeout') return 'Prazo';
+  }
+  if (nodeType === 'scheduling') {
+    if (sourceHandle === 'completed') return 'Concluído';
+    if (sourceHandle === 'timeout') return 'Tempo esgotado';
+    if (sourceHandle === 'no_availability') return 'Sem horário disponível';
   }
   if (sourceHandle === 'true') return 'Então';
   if (sourceHandle === 'false') return 'Senão';
@@ -215,6 +260,18 @@ export const workflowNodeSubtitle = properties => {
       const intentPart = label || (data.intent_key ? data.intent_key : '—');
       return `${intentPart} · ${data.duration || '?'}${data.unit ? data.unit[0] : ''}`;
     }
+    case 'scheduling': {
+      const name = data.calendar_name || (data.calendar_id ? `#${data.calendar_id}` : '—');
+      const ops = Array.isArray(data.operations) ? data.operations : [];
+      const opLabels = {
+        book: 'Reservar',
+        list: 'Ver',
+        cancel: 'Cancelar',
+        reschedule: 'Remarcar',
+      };
+      const chips = ops.map(op => opLabels[op] || op).join(', ');
+      return chips ? `${name} · ${chips}` : name;
+    }
     default:
       return type || '';
   }
@@ -233,8 +290,9 @@ class WorkflowCardModel extends HtmlNodeModel {
       data.text = '';
     }
     super.initNodeData(data);
-    this.width = WORKFLOW_NODE_WIDTH;
-    this.height = workflowNodeHeight(this.isBranchNode());
+    const size = workflowNodeDimensions(this.properties && this.properties.workflowNodeType);
+    this.width = size.width;
+    this.height = size.height;
     if (this.text && typeof this.text === 'object') {
       this.text.editable = false;
       this.text.value = '';
@@ -247,8 +305,9 @@ class WorkflowCardModel extends HtmlNodeModel {
   }
 
   setAttributes() {
-    this.width = WORKFLOW_NODE_WIDTH;
-    this.height = workflowNodeHeight(this.isBranchNode());
+    const size = workflowNodeDimensions(this.properties && this.properties.workflowNodeType);
+    this.width = size.width;
+    this.height = size.height;
   }
 
   getDefaultAnchor() {
@@ -257,11 +316,20 @@ class WorkflowCardModel extends HtmlNodeModel {
     const anchors = [{ x: x - w / 2, y, id: `${this.id}_in`, name: 'in' }];
 
     if (this.isBranchNode()) {
-      const offsetY = height / 4;
+      const type = this.properties && this.properties.workflowNodeType;
+      const offsetY = type === 'scheduling' ? height / 3 : height / 4;
       anchors.push(
         { x: x + w / 2, y: y - offsetY, id: `${this.id}_out_true`, name: 'out_true' },
         { x: x + w / 2, y: y + offsetY, id: `${this.id}_out_false`, name: 'out_false' }
       );
+      if (type === 'scheduling') {
+        anchors.push({
+          x: x + w / 2,
+          y,
+          id: `${this.id}_out_none`,
+          name: 'out_none',
+        });
+      }
     } else {
       anchors.push({ x: x + w / 2, y, id: `${this.id}_out`, name: 'out' });
     }
@@ -286,7 +354,8 @@ class WorkflowCardModel extends HtmlNodeModel {
     return (
       id.endsWith('_out') ||
       id.endsWith('_out_true') ||
-      id.endsWith('_out_false')
+      id.endsWith('_out_false') ||
+      id.endsWith('_out_none')
     );
   }
 
@@ -317,6 +386,14 @@ class WorkflowCardView extends HtmlNode {
     const selected = this.props.model.isSelected ? ' is-selected' : '';
     const themeClass = isWorkflowCanvasDark() ? ' is-dark' : '';
     const branchClass = isBranchNodeType(type) ? ' workflow-lf-card--branch' : '';
+    const portsHtml =
+      type === 'scheduling'
+        ? '<div class="workflow-lf-card__ports" aria-hidden="true">' +
+          '<span class="workflow-lf-card__port workflow-lf-card__port--completed">Concluído</span>' +
+          '<span class="workflow-lf-card__port workflow-lf-card__port--none">Sem horário</span>' +
+          '<span class="workflow-lf-card__port workflow-lf-card__port--timeout">Tempo esgotado</span>' +
+          '</div>'
+        : '';
 
     rootEl.innerHTML =
       `<div class="workflow-lf-card workflow-lf-card--n8n workflow-lf-card--${escapeHtml(type)}${branchClass}${selected}${invalidClass}${themeClass}">` +
@@ -327,7 +404,9 @@ class WorkflowCardView extends HtmlNode {
       '</svg></div>' +
       `<div class="workflow-lf-card__title">${escapeHtml(meta.title)}</div>` +
       `<div class="workflow-lf-card__subtitle">${escapeHtml(subtitle)}</div>` +
-      '</div></div>';
+      '</div>' +
+      portsHtml +
+      '</div>';
   }
 
   shouldUpdate() {
@@ -346,6 +425,9 @@ class WorkflowCardView extends HtmlNode {
       (properties.conditions || []).length,
       (properties.action_params || []).join('\0'),
       JSON.stringify(properties.actions || []),
+      properties.calendar_id,
+      properties.calendar_name,
+      JSON.stringify(properties.operations || []),
       properties.isInvalid,
       isSelected,
       isWorkflowCanvasDark(),

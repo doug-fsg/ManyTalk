@@ -6,6 +6,7 @@ import {
   workflowAnchorOutId,
   workflowAnchorOutTrueId,
   workflowAnchorOutFalseId,
+  workflowAnchorOutNoneId,
 } from './workflowLogicFlowNodes';
 
 export const NODE_INSERT_GAP_X = 96;
@@ -129,6 +130,12 @@ export const getAllFreeOutboundAnchors = (lf, nodeId, outboundIndex = null) => {
         offsetY: NODE_INSERT_GAP_Y,
       },
     ];
+    if (type === 'scheduling') {
+      slots.splice(1, 0, {
+        sourceAnchorId: workflowAnchorOutNoneId(nodeId),
+        offsetY: 0,
+      });
+    }
     return slots.filter(slot => !used.has(slot.sourceAnchorId));
   }
 
@@ -153,6 +160,7 @@ export const getFreeOutboundAnchor = (lf, nodeId, outboundIndex = null) => {
 export const offsetYForSourceAnchor = sourceAnchorId => {
   const id = String(sourceAnchorId || '');
   if (id.endsWith('_out_true')) return -NODE_INSERT_GAP_Y;
+  if (id.endsWith('_out_none')) return 0;
   if (id.endsWith('_out_false')) return NODE_INSERT_GAP_Y;
   return 0;
 };
@@ -247,7 +255,7 @@ export const resolvePaletteInsertPlacement = ({
   const offsetY = freeOut?.offsetY || 0;
   const target = findClearPosition(
     lf,
-    sourceNode.x + WORKFLOW_NODE_WIDTH + NODE_INSERT_GAP_X,
+    sourceNode.x + (sourceNode.width || WORKFLOW_NODE_WIDTH) + NODE_INSERT_GAP_X,
     sourceNode.y + offsetY
   );
 

@@ -117,9 +117,13 @@ class Campaign < ApplicationRecord
       errors.add(:base, 'Macros are not allowed for WhatsApp campaigns')
     end
 
-    return if trigger_rules['template_params'].present? && trigger_rules['send_mode'] == 'template_only'
+    unless trigger_rules['template_params'].present? && trigger_rules['send_mode'] == 'template_only'
+      errors.add(:base, 'WhatsApp campaigns require an approved template')
+      return
+    end
 
-    errors.add(:base, 'WhatsApp campaigns require an approved template')
+    media_error = Campaigns::WhatsappTemplateMediaValidator.new(campaign: self).error_message
+    errors.add(:base, media_error) if media_error.present?
   end
 
   def prevent_completed_campaign_from_update

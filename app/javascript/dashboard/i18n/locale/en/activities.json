@@ -1,11 +1,11 @@
 {
   "ACTIVITIES": {
-    "TITLE": "Activities",
+    "TITLE": "Calendar",
     "CREATE": "New Activity",
     "NEW_ACTIVITY": "New Activity",
     "EDIT": "Edit Activity",
     "EMPTY": "No activities",
-    "DESCRIPTION": "Manage tasks and scheduled messages",
+    "DESCRIPTION": "Bookings, tasks and messages in one place.",
     "TABS": { "LIST": "List", "BOARD": "Board" },
     "TYPE": {
       "TASK": "Task",
